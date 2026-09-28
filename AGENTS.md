@@ -22,20 +22,22 @@ The Android app of Ghost Messenger and the private F-Droid repository it ships
 through. The messenger core is a separate Go module,
 [ghost-messenger](https://github.com/1buran/ghost-messenger), which this
 repository consumes as a signed artifact — `ghost.aar` from a GitHub release,
-pinned in `ghost.version` — and never builds.
+pinned in `ghost.version` — and never builds. The step-by-step release runbook,
+across both repositories, lives there as
+[RELEASING.md](https://github.com/1buran/ghost-messenger/blob/main/RELEASING.md).
 
 ## Layout
 
-| Path | What it is |
-| --- | --- |
-| `android/` | The Gradle project. The wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed on purpose: a fresh clone has to build without Android Studio having been there. |
-| `android/app/libs/ghost.aar` | The core artifact, fetched by the `core` task, gitignored. |
-| `android/keystore.properties` | Gitignored; points at the keystore in `~/.config/ghost-messenger/`. |
-| `fastlane/metadata/android/<locale>/` | The listing the F-Droid client shows: title, descriptions, screenshots and `changelogs/<versionCode>.txt`. |
-| `fdroid/worker.js` | The Cloudflare Worker that serves the repository: Basic auth on reads, admin token on writes, an R2 bucket behind it. Deployed by hand in the dashboard. |
-| `fdroid/repo.json` | The facts the index carries that the APK cannot say: licence, author, links, categories, locale, first-publish date, icon paths. |
-| `fdroid/icon.png` | 1024×1024, and three things at once: the repository icon, the listing icon and the source of the launcher mipmaps under `android/app/src/main/res/mipmap-*`. |
-| `ghost.version` | The tag of the core release this app is built against. |
+| Path                                  | What it is                                                                                                                                                                  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `android/`                            | The Gradle project. The wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed on purpose: a fresh clone has to build without Android Studio having been there. |
+| `android/app/libs/ghost.aar`          | The core artifact, fetched by the `core` task, gitignored.                                                                                                                  |
+| `android/keystore.properties`         | Gitignored; points at the keystore in `~/.config/ghost-messenger/`.                                                                                                         |
+| `fastlane/metadata/android/<locale>/` | The listing the F-Droid client shows: title, descriptions, screenshots and `changelogs/<versionCode>.txt`.                                                                  |
+| `fdroid/worker.js`                    | The Cloudflare Worker that serves the repository: Basic auth on reads, admin token on writes, an R2 bucket behind it. Deployed by hand in the dashboard.                    |
+| `fdroid/repo.json`                    | The facts the index carries that the APK cannot say: licence, author, links, categories, locale, first-publish date, icon paths.                                            |
+| `fdroid/icon.png`                     | 1024×1024, and three things at once: the repository icon, the listing icon and the source of the launcher mipmaps under `android/app/src/main/res/mipmap-*`.                |
+| `ghost.version`                       | The tag of the core release this app is built against.                                                                                                                      |
 
 ## Commands
 

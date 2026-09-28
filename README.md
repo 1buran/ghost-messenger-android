@@ -18,6 +18,10 @@ repository — the version is pinned in `ghost.version` — and packs it into th
 
 These are tasks of [xc](https://github.com/joerdav/xc) runner.
 
+The step-by-step release runbook — the core tag, the app version and the F-Droid
+publish — lives in the core repository:
+[ghost-messenger/RELEASING.md](https://github.com/1buran/ghost-messenger/blob/main/RELEASING.md).
+
 ### core
 
 Fetch the messenger core at the version pinned in `ghost.version`
