@@ -1,0 +1,15 @@
+Ghost Messenger is a decentralized messenger for Android.
+
+Every device is its own node: there is no account, no server and no phone number. Messages travel directly between peers over libp2p, the same stack that powers IPFS. Peers find each other on the local network with mDNS and, when they are apart, through the distributed hash table of the public network.
+
+The whole user interface is a web client that runs inside the app.
+
+Features:
+
+* No registration and no server: your identity is a key generated on the device.
+* Contacts are addressed by their peer identity, not by phone number or e-mail.
+* Messages are delivered directly between peers and kept in a local database.
+* Works over the local network and over the internet.
+* The same core also runs as a web client and as a bot.
+
+Ghost Messenger is an early build: expect rough edges and protocol changes between versions.

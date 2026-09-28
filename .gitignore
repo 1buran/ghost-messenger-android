@@ -1,12 +1,16 @@
 # Gradle files
 .gradle/
 build/
+android/.kotlin/
 
-# Local configuration file (sdk path, etc)
+# Local configuration: the sdk path and the keystore path with its passwords
 local.properties
+android/keystore.properties
 
-# Log/OS Files
-*.log
+# The core artifact, fetched from a release by the core task, and its sources
+# jar next to it. The Gradle wrapper, by contrast, is committed on purpose: a
+# fresh clone has to build without Android Studio having been there first.
+android/app/libs/
 
 # Android Studio generated files and folders
 captures/
@@ -19,9 +23,7 @@ output-metadata.json
 # IntelliJ
 *.iml
 .idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
+.vscode/
 
 # Keystore files
 *.jks
@@ -32,3 +34,5 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+node_modules/

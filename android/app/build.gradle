@@ -1,0 +1,77 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// Release signing lives outside the repository: keystore.properties is
+// gitignored and points at the keystore in ~/.config/ghost-messenger. When the
+// file is absent the release build stays unsigned instead of failing, so a
+// fresh clone still builds.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+android {
+    namespace 'com.ghost.messenger'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.ghost.messenger"
+        minSdk 30
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        // The Go core carries a copy of itself per ABI: the four of them weigh
+        // about 164 MB, one is about 40 MB. Phones have been arm64 since 2016,
+        // and the private repository is published for this machine's own phone,
+        // so only arm64-v8a is kept.
+        ndk {
+            abiFilters "arm64-v8a"
+        }
+    }
+
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    kotlinOptions {
+        jvmTarget = '11'
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+}
+
+dependencies {
+    // Add libds/ghost.aar (gomobile build):
+    implementation fileTree(dir: 'libs', include: ['*.aar'])
+
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+}

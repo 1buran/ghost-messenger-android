@@ -1,0 +1,13 @@
+{
+  "name": "Ghost Messenger",
+  "description": "Personal builds of Ghost Messenger",
+  "license": "MIT",
+  "authorName": "Andrew Burdyug",
+  "sourceCode": "https://github.com/1buran/ghost-messenger",
+  "issueTracker": "https://github.com/1buran/ghost-messenger/issues",
+  "categories": ["Internet", "Security"],
+  "locale": "en-US",
+  "added": "2026-09-27T00:00:00Z",
+  "repoIcon": "fdroid/icon.png",
+  "appIcon": "fdroid/icon.png"
+}
