@@ -1,0 +1,1 @@
+Rebuilt against the released core artifact (v0.3.0).
