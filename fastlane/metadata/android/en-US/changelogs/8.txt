@@ -1,0 +1,3 @@
+The command menu is back for bots: a bot that also exchanged messages was stored
+as a plain contact, so a direct chat with it showed the usual send button instead
+of the menu drawn from its specification.
