@@ -1,49 +1,81 @@
 package com.ghost.messenger
 
+import android.Manifest
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.net.Uri
-import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
+import android.os.IBinder
 import android.util.Log
+import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.webkit.WebResourceRequest
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import ghost.Ghost
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
     private var view: WebView? = null
+    private var bound = false
+    private var port = 0
 
     // File related:
     private var mFilePathCallback: ValueCallback<Array<Uri>>? = null
     private val REQUEST_CODE_FILE_PICKER = 101
+    private val REQUEST_CODE_NOTIFICATIONS = 102
+
+    /** The node lives in the service; the activity only waits for its port. */
+    private val nodeConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            val service = (binder as? P2PService.LocalBinder)?.service ?: return
+            service.observePort { nodePort -> runOnUiThread { onNodePort(nodePort) } }
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {}
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("GHOST", "MainActivity onCreate started")
 
-        // Allow multicast mDNS (Discovery)
-        val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        val lock = wifiManager.createMulticastLock("p2p_lock")
-        lock.acquire()
+        askForNotificationPermission()
+        setupWebView()
+        setupBackHandling()
 
-        // 1. Start background Go service
-        val intent = Intent(this, P2PService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent)
-        } else {
-            startService(intent)
+        // 1. Start the background service, which owns the node. Nothing here
+        // touches the core: the service has to reach startForeground() in a few
+        // seconds, and a node boot (storage, migrations, DHT) does not fit in it.
+        val serviceIntent = Intent(this, P2PService::class.java)
+        try {
+            startForegroundService(serviceIntent)
+        } catch (e: Exception) {
+            Log.e("GHOST", "cannot start the node service", e)
         }
+        bound = bindService(serviceIntent, nodeConnection, Context.BIND_AUTO_CREATE)
+    }
 
-        // 2. WebView init
+    /** The WebView is the whole UI, so its lifecycle is the app's lifecycle. */
+    private fun setupWebView() {
         view = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true // Required for FormData & fetch
+
+            // Only the loopback page is loaded here; every other link goes to
+            // the browser. The bridge is how the front-end asks to leave.
+            addJavascriptInterface(Bridge(), "GhostAndroid")
 
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -88,15 +120,115 @@ class MainActivity : AppCompatActivity() {
             }
         }
         setContentView(view!!)
+    }
 
-        // 3. Start node, load UI
-        val port = Ghost.startNode(filesDir.absolutePath)
-        if (port > 0) {
-            view?.loadUrl("http://127.0.0.1:$port")
+    private fun setupBackHandling() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val webView = view
+                if (webView != null && webView.canGoBack()) {
+                    webView.goBack()
+                    return
+                }
+                showExitDialog()
+            }
+        })
+    }
+
+    private fun onNodePort(nodePort: Int) {
+        if (nodePort <= 0) {
+            Log.e("GHOST", "node reported port $nodePort")
+            AlertDialog.Builder(this)
+                .setTitle("Ghost Messenger")
+                .setMessage("The node did not start. Restart the app?")
+                .setPositiveButton("Restart") { _, _ -> exitApp(restart = true) }
+                .setNegativeButton("Close", null)
+                .show()
+            return
+        }
+        if (port == nodePort) return
+
+        port = nodePort
+        Log.d("GHOST", "node is listening on $nodePort")
+        view?.loadUrl("http://127.0.0.1:$nodePort")
+    }
+
+    /** What every messenger asks before it disappears: exit, restart or stay. */
+    private fun showExitDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Ghost Messenger")
+            .setMessage("The node stops and messages stop arriving until the app runs again.")
+            .setPositiveButton("Exit") { _, _ -> exitApp(restart = false) }
+            .setNeutralButton("Restart") { _, _ -> exitApp(restart = true) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    /**
+     * Leaves for real. The service stops the node and kills the process (see
+     * [P2PService.onDestroy]) because the core cannot be restarted in a live
+     * process; a restart is therefore a scheduled cold start, not a reload.
+     */
+    private fun exitApp(restart: Boolean) {
+        Log.d("GHOST", "leaving the app, restart=$restart")
+        if (restart) scheduleRestart()
+        stopService(Intent(this, P2PService::class.java))
+        finishAndRemoveTask()
+    }
+
+    private fun scheduleRestart() {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        }
+        val pending = PendingIntent.getActivity(
+            this,
+            0,
+            intent,
+            PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val alarm = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        // Inexact on purpose: exact alarms need SCHEDULE_EXACT_ALARM on Android
+        // 12+, and a restart does not have to be accurate to the millisecond.
+        alarm.set(AlarmManager.RTC, System.currentTimeMillis() + 500, pending)
+    }
+
+    /** Front-end hook: `GhostAndroid.exit()` and `GhostAndroid.restart()`. */
+    private inner class Bridge {
+        @JavascriptInterface
+        fun exit() {
+            runOnUiThread { exitApp(restart = false) }
+        }
+
+        @JavascriptInterface
+        fun restart() {
+            runOnUiThread { exitApp(restart = true) }
         }
     }
 
-    // 4. Processing file pick
+    private fun askForNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+        if (granted == PackageManager.PERMISSION_GRANTED) return
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            REQUEST_CODE_NOTIFICATIONS
+        )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        view?.onResume()
+    }
+
+    override fun onPause() {
+        // The node keeps running in the service; the page does not need to burn
+        // battery on timers while it is not drawn.
+        view?.onPause()
+        super.onPause()
+    }
+
+    // Processing file pick
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
@@ -112,7 +244,15 @@ class MainActivity : AppCompatActivity() {
 
     // Clean up
     override fun onDestroy() {
-        view?.destroy()
+        if (bound) {
+            unbindService(nodeConnection)
+            bound = false
+        }
+        view?.let {
+            (it.parent as? ViewGroup)?.removeView(it)
+            it.destroy()
+        }
+        view = null
         super.onDestroy()
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The status-bar glyph of the foreground-service notification, monochrome on
+  purpose: the system tints it. It is not the launcher icon — that one is
+  fdroid/icon.png and the mipmaps generated from it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2C7.58,2 4,5.58 4,10v11l2.5,-2.5L9,21l2.5,-2.5L14,21l2.5,-2.5L19,21V10C19,5.58 15.42,2 12,2zM9.5,8.5a1.5,1.5 0 1,0 0,3a1.5,1.5 0 1,0 0,-3zM14.5,8.5a1.5,1.5 0 1,0 0,3a1.5,1.5 0 1,0 0,-3z" />
+</vector>

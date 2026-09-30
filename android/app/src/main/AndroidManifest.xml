@@ -9,15 +9,27 @@
 
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+  <!-- The node talks to other phones on the local network, so the service is
+       declared as connectedDevice, not dataSync: CHANGE_WIFI_MULTICAST_STATE
+       above is the prerequisite it needs, and dataSync would be capped at six
+       hours a day once targetSdk reaches 35. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+  <!-- Cleartext stays allowed on purpose. Only the loopback UI needs it from the
+       app itself, but a message body may embed images from arbitrary remote
+       hosts, and a network security config narrowed to 127.0.0.1 would block the
+       http ones. External links are opened by the browser and are not covered by
+       this flag at all. Do not tighten it without teaching the front-end to
+       upgrade image urls to https first. -->
   <application
       android:label="GhostMessenger"
       android:icon="@mipmap/ic_launcher"
       android:theme="@style/Theme.Ghost"
       android:usesCleartextTraffic="true"
       android:allowBackup="true"
-      android:supportsRtl="true">
+      android:supportsRtl="true"
+      android:enableOnBackInvokedCallback="true">
 
     <!-- Main screen -->
     <activity
@@ -30,10 +42,12 @@
       </intent-filter>
     </activity>
 
-    <!-- Register our service -->
+    <!-- Register our service. The messenger ends when the task is removed, so
+         swiping the app away is a real exit and not a node without a UI. -->
     <service
         android:name=".P2PService"
-        android:foregroundServiceType="dataSync"
+        android:foregroundServiceType="connectedDevice"
+        android:stopWithTask="true"
         android:exported="false" />
 
   </application>

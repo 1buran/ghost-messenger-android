@@ -21,3 +21,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `fdroid` tasks install the standalone publisher
   [fdroidrepo](https://github.com/1buran/fdroidrepo) and run it against this
   repository; the credentials stay in `~/.config/ghost-messenger/publish.env`.
+
+### Changed
+
+- The foreground service owns the messenger node: it starts it, hands the
+  loopback port out to the activity, and stops the node when it goes away. The
+  activity no longer calls the core, so a slow node boot (storage, migrations,
+  DHT) cannot delay `startForeground` past the deadline the system gives it.
+- The service is declared as `connectedDevice` instead of `dataSync`, matching
+  what it does — talking to phones on the local network — and avoiding the
+  six-hours-a-day cap `dataSync` gets once `targetSdk` reaches 35.
+- The notification explains itself: a status-bar glyph, a tap target that opens
+  the app and an `Exit` action; `POST_NOTIFICATIONS` is requested on Android 13+,
+  without which the notification was invisible.
+
+### Fixed
+
+- Swiping the app from the recents screen ends it now: `stopWithTask` and
+  `START_NOT_STICKY` stop the service and the process instead of leaving a node
+  running behind an empty task, which used to leave the app unlaunchable until
+  it was force-stopped from the system settings.
+- The `MulticastLock` is acquired and released by the service instead of being
+  taken on every activity creation and never given back.
+- mDNS registration and discovery happen once per node and are unregistered
+  when it stops: a second registration with the same name failed with
+  `FAILURE_ALREADY_ACTIVE` and silently killed discovery.
+- The Back gesture walks the WebView history first and offers Exit/Restart
+  otherwise, and the front-end can ask for the same through the
+  `GhostAndroid` bridge.
