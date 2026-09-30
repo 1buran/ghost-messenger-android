@@ -31,9 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The service is declared as `connectedDevice` instead of `dataSync`, matching
   what it does — talking to phones on the local network — and avoiding the
   six-hours-a-day cap `dataSync` gets once `targetSdk` reaches 35.
-- The notification explains itself: a status-bar glyph, a tap target that opens
-  the app and an `Exit` action; `POST_NOTIFICATIONS` is requested on Android 13+,
-  without which the notification was invisible.
+- The notification explains itself: a status-bar glyph and a tap target that
+  brings the running app to the front without recreating it;
+  `POST_NOTIFICATIONS` is requested on Android 13+, without which the
+  notification was invisible.
+- The core artifact carries its version: core releases publish `ghost-vX.Y.Z.aar`
+  with its digest, and the `core` task fetches that name — falling back to the
+  plain `ghost.aar` of releases cut before that — so the library cached under
+  `android/app/libs` says which core version it is.
 
 ### Fixed
 

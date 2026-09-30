@@ -21,9 +21,9 @@ Instructions for AI agents working in this repository.
 The Android app of Ghost Messenger and the private F-Droid repository it ships
 through. The messenger core is a separate Go module,
 [ghost-messenger](https://github.com/1buran/ghost-messenger), which this
-repository consumes as a signed artifact — `ghost.aar` from a GitHub release,
-pinned in `ghost.version` — and never builds. The step-by-step release runbook,
-across both repositories, lives there as
+repository consumes as a signed artifact — `ghost-vX.Y.Z.aar` from a GitHub
+release, pinned in `ghost.version` — and never builds. The step-by-step release
+runbook, across both repositories, lives there as
 [RELEASING.md](https://github.com/1buran/ghost-messenger/blob/main/RELEASING.md).
 
 ## Layout
@@ -31,7 +31,7 @@ across both repositories, lives there as
 | Path                                  | What it is                                                                                                                                                                  |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `android/`                            | The Gradle project. The wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed on purpose: a fresh clone has to build without Android Studio having been there. |
-| `android/app/libs/ghost.aar`          | The core artifact, fetched by the `core` task, gitignored.                                                                                                                  |
+| `android/app/libs/ghost-vX.Y.Z.aar`   | The core artifact, fetched by the `core` task, gitignored.                                                                                                                  |
 | `android/keystore.properties`         | Gitignored; points at the keystore in `~/.config/ghost-messenger/`.                                                                                                         |
 | `fastlane/metadata/android/<locale>/` | The listing the F-Droid client shows: title, descriptions, screenshots and `changelogs/<versionCode>.txt`.                                                                  |
 | `fdroid/worker.js`                    | The Cloudflare Worker that serves the repository: Basic auth on reads, admin token on writes, an R2 bucket behind it. Deployed by hand in the dashboard.                    |
@@ -42,7 +42,7 @@ across both repositories, lives there as
 ## Commands
 
 ```sh
-xc "core"                    # fetch ghost.aar at the pinned version, check its sha256
+xc "core"                    # fetch the core library at the pinned version, check its sha256
 xc "build"                   # core, then ./gradlew --quiet assembleRelease
 xc "fdroid version" <name>   # bump versionCode and versionName
 xc "fdroid publish"          # core + APK + index + upload

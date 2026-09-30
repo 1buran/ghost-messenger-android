@@ -68,7 +68,7 @@ android {
 }
 
 dependencies {
-    // Add libds/ghost.aar (gomobile build):
+    // The core library fetched by the core task (ghost-<core version>.aar):
     implementation fileTree(dir: 'libs', include: ['*.aar'])
 
     implementation 'androidx.core:core-ktx:1.12.0'

@@ -4,7 +4,7 @@ The Android app of [Ghost Messenger](https://github.com/1buran/ghost-messenger)
 and the private F-Droid repository it ships through.
 
 The messenger core is a separate Go module: this repository does not build it. It
-takes the core as a signed artifact, `ghost.aar`, from a release of that
+takes the core as a signed artifact, `ghost-vX.Y.Z.aar`, from a release of that
 repository — the version is pinned in `ghost.version` — and packs it into the APK.
 
 ## Requirements
@@ -28,13 +28,25 @@ Fetch the messenger core at the version pinned in `ghost.version`
 
 ```
 VERSION=$(tr -d '[:space:]' < ghost.version)
+ARTIFACT="ghost-${VERSION}.aar"
+# The build picks up every *.aar in libs, so the previous one goes first.
+rm -f android/app/libs/ghost*.aar android/app/libs/ghost*.aar.sha256
 gh release download "$VERSION" --repo 1buran/ghost-messenger \
-    --pattern 'ghost.aar*' --dir android/app/libs --clobber
-(cd android/app/libs && sha256sum -c ghost.aar.sha256)
+    --pattern "${ARTIFACT}*" --dir android/app/libs --clobber \
+  || {
+    # Releases cut before the assets carried the tag published ghost.aar.
+    ARTIFACT="ghost.aar"
+    gh release download "$VERSION" --repo 1buran/ghost-messenger \
+        --pattern "${ARTIFACT}*" --dir android/app/libs --clobber
+  }
+(cd android/app/libs && sha256sum -c "${ARTIFACT}.sha256")
+echo "✅ core ${VERSION} in place as ${ARTIFACT}"
 ```
 
 The digest travels with the artifact, so a truncated download or a replaced
-asset is caught before an APK is built around it.
+asset is caught before an APK is built around it. The artifact keeps the name it
+was published under, `ghost-vX.Y.Z.aar`, so the cached library says which core
+version it is.
 
 ### build
 req:  core
@@ -110,11 +122,11 @@ fdroidrepo -no-publish -serve :8080 -env ~/.config/ghost-messenger/publish.env
 ## The messenger core
 
 `ghost.version` is the tag of the core release this app is built against; the
-`core` task downloads `ghost.aar` and `ghost.aar.sha256` from that release, and
-`xc build` assembles the APK around it. Bumping the core is: change the file,
-run `xc build`, and — if the app release is being cut — bump the app version with
-`xc "fdroid version"`. The version of the core that ended up inside the app is
-written to the UI log by the core itself (`Version …`).
+`core` task downloads the library of that release, `ghost-vX.Y.Z.aar`, together
+with its digest, and `xc build` assembles the APK around it. Bumping the core is:
+change the file, run `xc build`, and — if the app release is being cut — bump the
+app version with `xc "fdroid version"`. The version of the core that ended up
+inside the app is written to the UI log by the core itself (`Version …`).
 
 
 ## F-Droid
@@ -311,10 +323,10 @@ xc "fdroid publish"          # the core AAR + the signed APK + index + upload
 xc "fdroid check"            # the password, the admin token and every published file
 ```
 
-`fdroid publish` requires `build`, which requires `core`: the pinned `ghost.aar`
-is fetched and checked, and only then is the APK assembled — an APK built from a
-stale artifact would ship an old client. Write the changelog file for the new
-`versionCode`, or the listing keeps showing the previous notes.
+`fdroid publish` requires `build`, which requires `core`: the pinned library
+`ghost-vX.Y.Z.aar` is fetched and checked, and only then is the APK assembled — an
+APK built from a stale artifact would ship an old client. Write the changelog file
+for the new `versionCode`, or the listing keeps showing the previous notes.
 
 `fdroid check` is the phone-free verification: it reads the repository exactly
 like a client (401 without a password, `entry.json`, the index digest, every file
