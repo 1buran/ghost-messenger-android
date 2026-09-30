@@ -1,0 +1,4 @@
+Restart works now: the app cannot relaunch itself from the background on recent
+Android, so a restart leaves a "tap to start" notice and comes back with one tap
+(or on its own where the system still allows it). Exit from the node
+notification works too, and it no longer depends on the app being on screen.
