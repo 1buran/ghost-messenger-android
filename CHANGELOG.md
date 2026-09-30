@@ -38,7 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The core artifact carries its version: core releases publish `ghost-vX.Y.Z.aar`
   with its digest, and the `core` task fetches that name — falling back to the
   plain `ghost.aar` of releases cut before that — so the library cached under
-  `android/app/libs` says which core version it is.
+  `android/app/libs` says which core version it is. The task also reads the
+  version the library declares about itself, from the build info inside
+  `libgojni.so`, and stops when it is not the pin: the digest only proves the
+  bytes are the published ones.
 
 ### Fixed
 

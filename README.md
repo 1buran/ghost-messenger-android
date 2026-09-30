@@ -40,13 +40,24 @@ gh release download "$VERSION" --repo 1buran/ghost-messenger \
         --pattern "${ARTIFACT}*" --dir android/app/libs --clobber
   }
 (cd android/app/libs && sha256sum -c "${ARTIFACT}.sha256")
-echo "✅ core ${VERSION} in place as ${ARTIFACT}"
+# The digest proves the bytes are the published ones; this proves the library was
+# built from the pinned tag. The core release writes the tag into its build info,
+# and `-s -w` does not strip that: without this check a release cut from the wrong
+# commit, or uploaded under the wrong name, would pass on the digest alone.
+DECLARED=$(unzip -p "android/app/libs/${ARTIFACT}" 'jni/*/libgojni.so' \
+    | grep -a -o -E -m1 'ghost-messenger\.Version=v[^ "]+' | cut -d= -f2)
+if [ "$DECLARED" != "$VERSION" ]; then
+    echo "❌ the library declares ${DECLARED:-no version}, the pin is ${VERSION}"
+    exit 1
+fi
+echo "✅ core ${VERSION} in place as ${ARTIFACT}, declared by the library"
 ```
 
 The digest travels with the artifact, so a truncated download or a replaced
 asset is caught before an APK is built around it. The artifact keeps the name it
 was published under, `ghost-vX.Y.Z.aar`, so the cached library says which core
-version it is.
+version it is — and the version it declares about itself has to be the pinned
+one, which the task checks inside `libgojni.so`.
 
 ### build
 req:  core
