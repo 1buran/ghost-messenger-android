@@ -25,6 +25,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
@@ -50,6 +51,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("GHOST", "MainActivity onCreate started")
+
+        // A restart hands the app a notice to come back through; being here means
+        // it is back, so the notice has done its job.
+        NotificationManagerCompat.from(this).cancel(GhostNotifications.RESTART_ID)
 
         askForNotificationPermission()
         setupWebView()
@@ -166,14 +171,32 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Leaves for real. The service stops the node and kills the process (see
-     * [P2PService.onDestroy]) because the core cannot be restarted in a live
-     * process; a restart is therefore a scheduled cold start, not a reload.
+     * [P2PService.shutdown]) because the core cannot be restarted in a live
+     * process; a restart is therefore a cold start, handed over to the user.
      */
     private fun exitApp(restart: Boolean) {
         Log.d("GHOST", "leaving the app, restart=$restart")
-        if (restart) scheduleRestart()
+        if (restart) handOverRestart()
         stopService(Intent(this, P2PService::class.java))
         finishAndRemoveTask()
+    }
+
+    /**
+     * A restart cannot be silent. Since Android 14 an app cannot start an
+     * activity from the background unless the trigger is allowed — a visible
+     * window, the launcher, or a system-sent PendingIntent — and an alarm is not
+     * on that list, so the process ends here and the restart is completed by the
+     * tap on the notice left in the shade.
+     *
+     * The alarm below is a best-effort fast path for devices that still allow it:
+     * when it lands, the app comes back on its own and [onCreate] clears the
+     * notice; when it does not, the notice is the way back.
+     */
+    private fun handOverRestart() {
+        GhostNotifications.ensureChannel(this)
+        NotificationManagerCompat.from(this)
+            .notify(GhostNotifications.RESTART_ID, GhostNotifications.restart(this))
+        scheduleRestart()
     }
 
     private fun scheduleRestart() {

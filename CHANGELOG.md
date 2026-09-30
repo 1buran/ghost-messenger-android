@@ -48,4 +48,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FAILURE_ALREADY_ACTIVE` and silently killed discovery.
 - The Back gesture walks the WebView history first and offers Exit/Restart
   otherwise, and the front-end can ask for the same through the
-  `GhostAndroid` bridge.
+  `GhostAndroid` bridge. The page never touches `history`, so until it does every
+  Back press lands on the dialog: the WebView has nothing else to walk.
+- `Exit` in the node notification shuts the app down now. It used to call
+  `stopSelf()`, and a service that still has the activity bound waits for it
+  instead of stopping, so the action looked dead while the node kept running.
+- `Restart` is handed over to a tap on a "Ghost Messenger stopped" notice. Since
+  Android 14 an app cannot start an activity from the background — the allowed
+  triggers are a visible window, the launcher and system-sent PendingIntents, and
+  an alarm is not among them — so the scheduled relaunch could not land. The
+  alarm is still tried as a best-effort fast path and the notice is cleared when
+  the app comes back.

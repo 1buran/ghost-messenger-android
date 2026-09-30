@@ -1,0 +1,83 @@
+package com.ghost.messenger
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+
+/**
+ * The single notification channel the app uses and the ids it posts under.
+ *
+ * It lives here and not in the service because both sides post: the service owns
+ * the ongoing node notification, and the activity leaves the "tap to start"
+ * notice behind when the app is restarted.
+ */
+internal object GhostNotifications {
+    const val CHANNEL_ID = "p2p_service_channel"
+
+    /** The ongoing node notification, posted by the service. */
+    const val NODE_ID = 1
+
+    /** Left behind by a restart: the app cannot relaunch itself, the user can. */
+    const val RESTART_ID = 2
+
+    private const val OPEN_REQUEST = 10
+
+    fun ensureChannel(context: Context) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Messenger node",
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = "Keeps the peer-to-peer node reachable in the background"
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    fun node(context: Context, text: String, exit: PendingIntent): Notification =
+        NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_ghost)
+            .setContentTitle("Ghost Messenger")
+            .setContentText(text)
+            .setContentIntent(openApp(context))
+            .addAction(0, "Exit", exit)
+            .setOngoing(true)
+            .setShowWhen(false)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+
+    /**
+     * The restart hand-off. An app cannot start an activity from the background
+     * on Android 14+, and an alarm is not one of the allowed triggers, so a
+     * restart ends with the process gone and this notice left in the shade: its
+     * tap is a system-sent PendingIntent, which the platform does allow.
+     */
+    fun restart(context: Context): Notification =
+        NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_ghost)
+            .setContentTitle("Ghost Messenger stopped")
+            .setContentText("Tap to start it again")
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .setShowWhen(false)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+
+    /** Tapping it brings the app up in a fresh process. */
+    fun openApp(context: Context): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            OPEN_REQUEST,
+            Intent(context, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+}
