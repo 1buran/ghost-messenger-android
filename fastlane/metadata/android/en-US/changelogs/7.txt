@@ -1,0 +1,2 @@
+Rebuilt against core v0.4.1, so the console reports that version now. No behaviour
+changes: that core release only gave its published artifacts versioned names.
