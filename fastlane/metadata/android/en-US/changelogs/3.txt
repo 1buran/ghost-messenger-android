@@ -1,0 +1,4 @@
+The app closes for real now: swiping it out of the recents screen stops the
+messenger node instead of leaving it hanging in the background, and the app can
+be started again afterwards. Pressing Back walks the page history first and then
+offers Exit or Restart, and the node can also be stopped from its notification.
