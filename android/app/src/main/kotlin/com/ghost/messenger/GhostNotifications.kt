@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
@@ -39,13 +40,16 @@ internal object GhostNotifications {
         manager.createNotificationChannel(channel)
     }
 
-    fun node(context: Context, text: String, exit: PendingIntent): Notification =
+    /**
+     * The node is running. No action button on purpose: leaving the app is what
+     * the Back dialog is for, and the notification can be swiped away.
+     */
+    fun node(context: Context, text: String): Notification =
         NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_ghost)
             .setContentTitle("Ghost Messenger")
             .setContentText(text)
             .setContentIntent(openApp(context))
-            .addAction(0, "Exit", exit)
             .setOngoing(true)
             .setShowWhen(false)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
@@ -70,14 +74,20 @@ internal object GhostNotifications {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
 
-    /** Tapping it brings the app up in a fresh process. */
+    /**
+     * The launcher's own intent, so a tap brings the running app back to the
+     * front instead of recreating it. It must not carry `CLEAR_TOP`: with the
+     * default `standard` launch mode that finishes the activity and starts a new
+     * one, which reloads the WebView and looks like the app reset itself.
+     */
     fun openApp(context: Context): PendingIntent =
         PendingIntent.getActivity(
             context,
             OPEN_REQUEST,
-            Intent(context, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            },
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setComponent(ComponentName(context, MainActivity::class.java))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 }

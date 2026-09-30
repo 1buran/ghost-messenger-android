@@ -50,9 +50,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   otherwise, and the front-end can ask for the same through the
   `GhostAndroid` bridge. The page never touches `history`, so until it does every
   Back press lands on the dialog: the WebView has nothing else to walk.
-- `Exit` in the node notification shuts the app down now. It used to call
-  `stopSelf()`, and a service that still has the activity bound waits for it
-  instead of stopping, so the action looked dead while the node kept running.
+- The node notification carries no action button: leaving the app is what the
+  Back dialog is for, and the notification can be swiped away.
+- Tapping the node notification brings the running app back to the front instead
+  of recreating it. The intent carried `FLAG_ACTIVITY_CLEAR_TOP`, and with the
+  default `standard` launch mode that finishes the activity and starts a new one,
+  so the WebView reloaded the page and the app looked like it had reset itself;
+  the intent is now the launcher's own, with `ACTION_MAIN` and
+  `CATEGORY_LAUNCHER`.
 - `Restart` is handed over to a tap on a "Ghost Messenger stopped" notice. Since
   Android 14 an app cannot start an activity from the background — the allowed
   triggers are a visible window, the launcher and system-sent PendingIntents, and

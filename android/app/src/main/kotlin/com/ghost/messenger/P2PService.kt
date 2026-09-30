@@ -1,6 +1,5 @@
 package com.ghost.messenger
 
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -33,10 +32,6 @@ class P2PService : Service() {
 
     companion object {
         private const val TAG = "GHOST"
-        private const val EXIT_REQUEST = 11
-
-        /** Tapping the notification action asks the service to shut the app down. */
-        const val ACTION_EXIT = "com.ghost.messenger.action.EXIT"
     }
 
     inner class LocalBinder : Binder() {
@@ -80,14 +75,6 @@ class P2PService : Service() {
     override fun onBind(intent: Intent?): IBinder = binder
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_EXIT) {
-            Log.d(TAG, "exit requested from the notification")
-            // Not stopSelf(): the activity may still hold a binding, and a bound
-            // service waits for it to go away before it is destroyed, so the
-            // Exit action would look dead while the node keeps running.
-            shutdown()
-        }
-
         // Not sticky on purpose: the node is a singleton of the process and
         // resurrecting the service without the UI would leave a half-dead app.
         return START_NOT_STICKY
@@ -175,16 +162,8 @@ class P2PService : Service() {
         ServiceCompat.startForeground(
             this,
             GhostNotifications.NODE_ID,
-            GhostNotifications.node(this, text, exitAction()),
+            GhostNotifications.node(this, text),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         )
     }
-
-    private fun exitAction(): PendingIntent =
-        PendingIntent.getService(
-            this,
-            EXIT_REQUEST,
-            Intent(this, P2PService::class.java).setAction(ACTION_EXIT),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
 }
