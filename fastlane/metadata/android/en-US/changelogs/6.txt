@@ -1,0 +1,3 @@
+Back now walks the screens: from a chat it returns to the contacts list, and the
+question about exiting appears only from there. The core under the app was
+rebuilt as well, with bounded streams and reads.

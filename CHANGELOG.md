@@ -48,8 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FAILURE_ALREADY_ACTIVE` and silently killed discovery.
 - The Back gesture walks the WebView history first and offers Exit/Restart
   otherwise, and the front-end can ask for the same through the
-  `GhostAndroid` bridge. The page never touches `history`, so until it does every
-  Back press lands on the dialog: the WebView has nothing else to walk.
+  `GhostAndroid` bridge. The page screens now have a history entry each (core
+  v0.4.0), so the gesture returns to the previous screen and the dialog is left
+  for the root of the app.
 - The node notification carries no action button: leaving the app is what the
   Back dialog is for, and the notification can be swiped away.
 - Tapping the node notification brings the running app back to the front instead
