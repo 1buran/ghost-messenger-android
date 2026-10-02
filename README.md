@@ -139,6 +139,33 @@ change the file, run `xc build`, and — if the app release is being cut — bum
 app version with `xc "fdroid version"`. The version of the core that ended up
 inside the app is written to the UI log by the core itself (`Version …`).
 
+## TODO
+
+Known limits of the hybrid design — a native shell around the core's WebView
+client — and what would close them. Numbered for reference, not by priority.
+
+1. **A stable origin for the WebView.** The page is loaded from
+   `http://127.0.0.1:<port>`, and the port is random on every cold start, so the
+   origin — and with it `localStorage` — is new each time. Serve the core's page
+   through `WebViewAssetLoader` under `https://appassets.androidplatform.net/…`
+   and proxy the API calls to the loopback address in `shouldInterceptRequest`.
+   That fixes the storage key and lets `usesCleartextTraffic` go.
+2. **The UI state survives a reload.** Swiping the task away destroys the
+   activity, the WebView is rebuilt, and the page starts from the roster: the
+   open chat, the log tab and the scroll position are lost, while the messages
+   themselves live in the core's storage. Keep the last route in `localStorage` or
+   in the core's settings, and restore it on load. Depends on the stable origin
+   above.
+3. **SSE replays what the client missed** (core). The stream carries no event
+   ids, so a reconnecting client silently loses the frames of the gap and the log
+   tab starts empty after every reload. Give the frames an `id:` and answer
+   `Last-Event-ID` from a bounded ring buffer: the same buffer hands the log tab
+   its tail on connect, and most of the `409 events stream is already open` races
+   around the single-client gate go away.
+4. **A notification opens the chat, not the roster.** The tap carries only the
+   launcher intent, so the app returns to wherever the page starts. Add a route
+   for a peer in the client and a `GhostAndroid.openChat(peer)` bridge method,
+   and put the peer into the notification's intent.
 
 ## F-Droid
 
