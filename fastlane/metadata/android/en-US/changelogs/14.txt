@@ -1,0 +1,2 @@
+The app comes back to where you left it: after a restart it opens the chat and
+the screen you were on, instead of starting from the contacts list.
