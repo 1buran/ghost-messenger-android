@@ -1,0 +1,3 @@
+The contact list no longer comes up empty after the app is swiped away and
+reopened: the node sent it only when it changed, so a rebuilt page saw nothing
+and could stay on the boot screen. It is asked for on load now.
