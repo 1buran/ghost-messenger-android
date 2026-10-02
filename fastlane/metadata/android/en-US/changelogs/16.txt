@@ -1,0 +1,2 @@
+A cold start no longer flashes the contacts screen for a moment before the boot
+log settles on screen.
