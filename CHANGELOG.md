@@ -118,3 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not be opened — the app sat on the boot console. The list is asked for when the
   page loads now, and comes from the core v0.7.1. The activity also logs the
   screen it remembers and the one it opens with, under the `GHOST` tag.
+- No more flash of the contacts screen on a cold start before the boot console
+  settles. The page has carried the `x-cloak` attribute from the start, but the
+  stylesheet had no rule behind it, so the sections were painted in document order
+  until Alpine hid all but the open one. The rule comes with the core v0.7.2.
