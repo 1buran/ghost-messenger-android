@@ -1,0 +1,4 @@
+Leaving the app through Exit starts the next launch from scratch again: the boot
+log, the welcome glow, the contacts. Swiping the app away is still a pause and
+still comes back to the screen you left. The welcome glow also works again when
+the app starts on the boot log.
