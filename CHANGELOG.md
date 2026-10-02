@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   messages from one peer replace each other while different peers stack. Nothing
   is posted while the app is on screen — it is already showing the message — and
   the notices are dropped when the app is opened or the node stops.
+- The web client can ask to quit: `GhostAndroid.confirmExit()` opens the dialog
+  the Back gesture ends with, and the quit button in the client header uses it.
+  One prompt covers both ways out; the bridge no longer exits on its own and the
+  dialog's own buttons are the only thing that leaves.
 
 ### Changed
 
@@ -86,3 +90,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   was re-posted to the main thread forever and no notification was ever built.
   The service method is now `showIncomingMessage` and the call is qualified with
   `this@P2PService`.
+- Only the page the node serves may load in the WebView. The check asked whether
+  the URL *string* starts with `http://127.0.0.1` or contains `localhost`, which
+  `http://127.0.0.1@evil.com/` and `http://127.0.0.1.evil.com/` both pass while
+  they load another host — and a link like that fits in a message. Since the
+  bridge is injected into every frame, a foreign page would have run with
+  `window.GhostAndroid` in reach, inside the app's own UI. The gate now compares
+  the parsed host and pins the node's port, and subframe navigations are refused
+  outright.

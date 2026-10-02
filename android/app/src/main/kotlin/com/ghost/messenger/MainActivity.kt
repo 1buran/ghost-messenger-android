@@ -94,19 +94,18 @@ class MainActivity : AppCompatActivity() {
 
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    val url = request?.url?.toString() ?: return false
+                    val uri = request?.url ?: return false
 
-                    if (url.startsWith("http://127.0.0.1") || url.contains("localhost")) {
-                        return false
+                    if (isNodePage(uri)) return false
+
+                    // A foreign frame has no business here either, and the links the
+                    // user taps are in the main frame.
+                    if (request?.isForMainFrame == false) {
+                        Log.w("GHOST", "blocked a subframe navigation to $uri")
+                        return true
                     }
 
-                    try {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                        startActivity(intent)
-                    } catch (e: Exception) {
-                        Log.e("GHOST", "link openning failure: $url", e)
-                    }
-
+                    openOutside(uri)
                     return true
                 }
             }
@@ -135,6 +134,29 @@ class MainActivity : AppCompatActivity() {
             }
         }
         setContentView(view!!)
+    }
+
+    /**
+     * Whether [uri] is the page the messenger node serves. That page is the only
+     * document this WebView may load: the whole front-end lives there, and the
+     * bridge is injected into every frame, so a foreign page would run with
+     * `window.GhostAndroid` in reach. The parsed host decides, not the string —
+     * `http://127.0.0.1@evil.com` and `http://127.0.0.1.evil.com` both pass a
+     * prefix check while they load another host — and the port is pinned, because
+     * any app on this device can listen on loopback, not just the node.
+     */
+    private fun isNodePage(uri: Uri): Boolean =
+        uri.scheme == "http" &&
+            (uri.host == "127.0.0.1" || uri.host == "localhost") &&
+            (port == 0 || uri.port == port)
+
+    /** Hands a link to the system, so the app itself never renders a foreign page. */
+    private fun openOutside(uri: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (e: Exception) {
+            Log.e("GHOST", "cannot open the link: $uri", e)
+        }
     }
 
     private fun setupBackHandling() {
@@ -225,16 +247,15 @@ class MainActivity : AppCompatActivity() {
         alarm.set(AlarmManager.RTC, System.currentTimeMillis() + 500, pending)
     }
 
-    /** Front-end hook: `GhostAndroid.exit()` and `GhostAndroid.restart()`. */
+    /**
+     * Front-end hook: `GhostAndroid.confirmExit()`, the quit button in the client
+     * header. It opens the dialog the Back gesture ends with: the button is a
+     * shortcut to that prompt, not a second way out of the app.
+     */
     private inner class Bridge {
         @JavascriptInterface
-        fun exit() {
-            runOnUiThread { exitApp(restart = false) }
-        }
-
-        @JavascriptInterface
-        fun restart() {
-            runOnUiThread { exitApp(restart = true) }
+        fun confirmExit() {
+            runOnUiThread { showExitDialog() }
         }
     }
 
