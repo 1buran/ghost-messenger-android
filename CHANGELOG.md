@@ -112,3 +112,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `window.GhostAndroid` in reach, inside the app's own UI. The gate now compares
   the parsed host and pins the node's port, and subframe navigations are refused
   outright.
+- The contact list no longer comes up empty after the app is swiped away and
+  reopened. The core pushed the roster over the stream only when it changed, so
+  the rebuilt WebView saw none of it, and a remembered screen naming a chat could
+  not be opened — the app sat on the boot console. The list is asked for when the
+  page loads now, and comes from the core v0.7.1. The activity also logs the
+  screen it remembers and the one it opens with, under the `GHOST` tag.

@@ -192,8 +192,9 @@ class MainActivity : AppCompatActivity() {
         if (port == nodePort) return
 
         port = nodePort
-        Log.d("GHOST", "node is listening on $nodePort")
-        view?.loadUrl("http://127.0.0.1:$nodePort" + savedRoute())
+        val screen = savedRoute()
+        Log.d("GHOST", "node is listening on $nodePort, opening ${screen.ifEmpty { "the boot screen" }}")
+        view?.loadUrl("http://127.0.0.1:$nodePort$screen")
     }
 
     /**
@@ -204,6 +205,9 @@ class MainActivity : AppCompatActivity() {
      */
     private fun rememberRoute() {
         val fragment = view?.url?.let { Uri.parse(it).encodedFragment } ?: return
+        if (fragment == getSharedPreferences(PREFS, MODE_PRIVATE).getString(ROUTE, "")) return
+
+        Log.d("GHOST", "remembering the screen #$fragment")
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(ROUTE, fragment).apply()
     }
 
