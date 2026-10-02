@@ -21,14 +21,19 @@ import ghost.AndroidMessageListener
  * Keeps the messenger node alive while the UI is not visible.
  *
  * The service owns the node: it starts it, hands the loopback port the WebView
- * connects to out through [P2PService.observePort] and stops the node when it
- * goes away. The activity never touches the core, so a slow node boot cannot
- * delay [startForeground] past the few seconds the system allows it.
+ * connects to out through [P2PService.observePort] and stops the node when the
+ * service itself is stopped. The activity never touches the core, so a slow node
+ * boot cannot delay [startForeground] past the few seconds the system allows it.
+ *
+ * Swiping the task away does not stop the service: it stays in the foreground,
+ * keeps receiving and keeps announcing messages, the way a messenger does. The
+ * app is left for real only through the Back dialog's Exit, or the quit button in
+ * the client header, which stop the service.
  *
  * The node cannot be brought back up inside a live process — `Ghost.startNode`
  * is guarded by `sync.Once` and `Ghost.stopNode` does not close the loopback
- * listener — so this service is also the app's off switch: when it dies, the
- * process dies with it and the next start is cold.
+ * listener — so stopping the service means ending the process: the next start is
+ * cold.
  *
  * The service is also what turns an incoming message into a notification: the
  * node announces every accepted message through [AndroidMessageListener], and
@@ -88,6 +93,14 @@ class P2PService : Service() {
     }
 
     /**
+     * The activity is going away: drop its callback, so the service that outlives
+     * the task does not hold a destroyed activity.
+     */
+    fun clearPortListener() {
+        portListener = null
+    }
+
+    /**
      * The activity is or is no longer on screen. Called from the UI thread, which
      * is also where [showIncomingMessage] runs, so the flag and the posted ids
      * need no synchronization. A message that lands while the UI is visible is
@@ -112,8 +125,11 @@ class P2PService : Service() {
     override fun onBind(intent: Intent?): IBinder = binder
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Not sticky on purpose: the node is a singleton of the process and
-        // resurrecting the service without the UI would leave a half-dead app.
+        // Not sticky: the node is a singleton of the process and a process
+        // without one cannot serve the app. If the system does kill the process,
+        // the service is not resurrected on its own; the app comes back cold from
+        // the launcher, or from a tap on the notification that is still in the
+        // shade.
         return START_NOT_STICKY
     }
 
@@ -147,10 +163,16 @@ class P2PService : Service() {
         }.start()
     }
 
-    /** The user swiped the task away: this is an exit, not a background pause. */
+    /**
+     * The task was swiped away. That is not an exit: the node stays up in the
+     * background, the way a messenger does, and keeps announcing messages. The
+     * activity is gone with the task, so the UI is no longer on screen; leaving
+     * for real is what the Back dialog's Exit, or the client's quit button,
+     * stops the service for.
+     */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        Log.d(TAG, "task removed, stopping the node")
-        stopSelf()
+        Log.d(TAG, "task removed, the node keeps running in the background")
+        uiVisible = false
     }
 
     override fun onDestroy() {

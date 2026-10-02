@@ -53,6 +53,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   version the library declares about itself, from the build info inside
   `libgojni.so`, and stops when it is not the pin: the digest only proves the
   bytes are the published ones.
+- Swiping the app from the recents screen no longer stops the messenger: the
+  service drops `stopWithTask` and keeps running in the foreground, so the node
+  goes on receiving and announcing messages in the background, and a tap on a
+  notification brings the app back to the front. Leaving for real is what the
+  Back dialog's Exit and the client's quit button are for; they stop the service
+  and the process, as before.
 
 ### Fixed
 

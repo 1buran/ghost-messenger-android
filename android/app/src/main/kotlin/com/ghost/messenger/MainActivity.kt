@@ -303,6 +303,9 @@ class MainActivity : AppCompatActivity() {
 
     // Clean up
     override fun onDestroy() {
+        // The service outlives the task now, so the callback into this dying
+        // activity goes before it does.
+        service?.clearPortListener()
         if (bound) {
             unbindService(nodeConnection)
             bound = false

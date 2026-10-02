@@ -42,12 +42,14 @@
       </intent-filter>
     </activity>
 
-    <!-- Register our service. The messenger ends when the task is removed, so
-         swiping the app away is a real exit and not a node without a UI. -->
+    <!-- Register our service. The node lives on after the task is swiped away:
+         the service stays in the foreground, keeps receiving and keeps
+         announcing messages, and a tap on a notification brings the app back.
+         Leaving for real is what the Back dialog's Exit (or the client's quit
+         button) is for: it stops the service and the process. -->
     <service
         android:name=".P2PService"
         android:foregroundServiceType="connectedDevice"
-        android:stopWithTask="true"
         android:exported="false" />
 
   </application>
