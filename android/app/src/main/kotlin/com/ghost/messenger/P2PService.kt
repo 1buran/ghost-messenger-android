@@ -51,7 +51,9 @@ class P2PService : Service() {
      */
     private inner class NodeListener : AndroidMessageListener {
         override fun onIncomingMessage(alias: String, text: String, peer: String) {
-            mainHandler.post { onIncomingMessage(alias, text, peer) }
+            // Qualified on purpose: an unqualified call here would resolve to
+            // this very method and the message would never reach the service.
+            mainHandler.post { this@P2PService.showIncomingMessage(alias, text, peer) }
         }
     }
 
@@ -87,9 +89,9 @@ class P2PService : Service() {
 
     /**
      * The activity is or is no longer on screen. Called from the UI thread, which
-     * is also where [onIncomingMessage] runs, so the flag and the posted ids need
-     * no synchronization. A message that lands while the UI is visible is not
-     * announced: the app is already showing it.
+     * is also where [showIncomingMessage] runs, so the flag and the posted ids
+     * need no synchronization. A message that lands while the UI is visible is
+     * not announced: the app is already showing it.
      */
     fun setUiVisible(visible: Boolean) {
         uiVisible = visible
@@ -184,7 +186,7 @@ class P2PService : Service() {
      * the previous one instead of piling up, while messages from other peers stay
      * side by side.
      */
-    private fun onIncomingMessage(alias: String, text: String, peer: String) {
+    private fun showIncomingMessage(alias: String, text: String, peer: String) {
         if (uiVisible) return
 
         val id = GhostNotifications.messageId(peer)

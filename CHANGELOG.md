@@ -80,3 +80,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an alarm is not among them — so the scheduled relaunch could not land. The
   alarm is still tried as a best-effort fast path and the notice is cleared when
   the app comes back.
+- Incoming messages are announced for real now. The listener the service hands
+  to the core called the wrong method: inside the inner class the name
+  `onIncomingMessage` resolved to the listener's own method, so every message
+  was re-posted to the main thread forever and no notification was ever built.
+  The service method is now `showIncomingMessage` and the call is qualified with
+  `this@P2PService`.
