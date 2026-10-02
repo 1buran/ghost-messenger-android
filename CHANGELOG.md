@@ -64,6 +64,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   activity remembers the fragment and loads the page with it: a swipe that
   destroys the WebView, and a cold start, no longer drop the user back on the
   roster. The core that serves the page is v0.7.0.
+- Leaving the app forgets the screen. `Exit` and `Restart` drop the remembered
+  route before the process goes, so the next launch is a first launch — the boot
+  console, the welcome glow, the roster — and not a return to wherever the app was
+  left. Swiping the task away is a pause, not an exit, and still comes back to the
+  screen it left.
 
 ### Fixed
 
@@ -122,3 +127,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   settles. The page has carried the `x-cloak` attribute from the start, but the
   stylesheet had no rule behind it, so the sections were painted in document order
   until Alpine hid all but the open one. The rule comes with the core v0.7.2.
+- The welcome glow carries the boot console to the roster again. The page skipped
+  it for any remembered screen, the console included, so a launch that came back
+  to the console stayed there. The core v0.7.3 keeps it for every screen but a
+  chat, which is the one waiting for the roster to bring its peer in.

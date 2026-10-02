@@ -43,6 +43,9 @@ class MainActivity : AppCompatActivity() {
     private var service: P2PService? = null
     private var uiVisible = false
 
+    /** Set while the app is being left, so its screen is not remembered on the way out. */
+    private var leaving = false
+
     // File related:
     private var mFilePathCallback: ValueCallback<Array<Uri>>? = null
     private val REQUEST_CODE_FILE_PICKER = 101
@@ -200,10 +203,15 @@ class MainActivity : AppCompatActivity() {
     /**
      * The screen the page is on lives in its URL fragment (`#chat/<peer>`), and
      * the WebView is rebuilt from scratch whenever the activity is: remember the
-     * fragment, so the page comes back to the screen the user left, whether the
-     * activity was recreated or the process was restarted.
+     * fragment, so the page comes back to the screen the user left when the task
+     * was swiped away and the process is still running behind it.
+     *
+     * Leaving the app is not that: [exitApp] forgets the screen, and the
+     * `leaving` flag keeps this from writing it back on the way out.
      */
     private fun rememberRoute() {
+        if (leaving) return
+
         val fragment = view?.url?.let { Uri.parse(it).encodedFragment } ?: return
         if (fragment == getSharedPreferences(PREFS, MODE_PRIVATE).getString(ROUTE, "")) return
 
@@ -232,12 +240,29 @@ class MainActivity : AppCompatActivity() {
      * Leaves for real. The service stops the node and kills the process (see
      * [P2PService.shutdown]) because the core cannot be restarted in a live
      * process; a restart is therefore a cold start, handed over to the user.
+     *
+     * The screen does not outlive the app: whatever the page is on is forgotten
+     * here, so the next launch is a first launch — the boot console, the welcome
+     * glow, the roster — and not a return to where the app was left. Swiping the
+     * task away is the other thing altogether: that is a pause, and the screen is
+     * kept for it.
      */
     private fun exitApp(restart: Boolean) {
         Log.d("GHOST", "leaving the app, restart=$restart")
+
+        // `rememberRoute` runs on the way out too, and it must not put the screen
+        // back after this.
+        leaving = true
+        forgetRoute()
+
         if (restart) handOverRestart()
         stopService(Intent(this, P2PService::class.java))
         finishAndRemoveTask()
+    }
+
+    /** Leaving the app is not a pause: the screen is not worth coming back to. */
+    private fun forgetRoute() {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(ROUTE).apply()
     }
 
     /**
@@ -334,7 +359,6 @@ class MainActivity : AppCompatActivity() {
         // The service outlives the task now, so the callback into this dying
         // activity goes before it does.
         service?.clearPortListener()
-        rememberRoute()
         if (bound) {
             unbindService(nodeConnection)
             bound = false
