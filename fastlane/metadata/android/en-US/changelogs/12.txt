@@ -1,0 +1,6 @@
+The header has a quit button now: it asks to leave through the same dialog the
+Back gesture ends on, so leaving no longer means pressing Back once per screen.
+
+Also fixed: a link in a message could make the app load a foreign page in its own
+window, where the app's JavaScript bridge was reachable. Only the node's own page
+loads there now.
