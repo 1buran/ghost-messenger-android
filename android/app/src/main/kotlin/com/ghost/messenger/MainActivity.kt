@@ -29,6 +29,12 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
+    companion object {
+        /** Where the page's last route is kept between activity instances. */
+        private const val PREFS = "ghost-messenger"
+        private const val ROUTE = "route"
+    }
+
     private var view: WebView? = null
     private var bound = false
     private var port = 0
@@ -187,7 +193,24 @@ class MainActivity : AppCompatActivity() {
 
         port = nodePort
         Log.d("GHOST", "node is listening on $nodePort")
-        view?.loadUrl("http://127.0.0.1:$nodePort")
+        view?.loadUrl("http://127.0.0.1:$nodePort" + savedRoute())
+    }
+
+    /**
+     * The screen the page is on lives in its URL fragment (`#chat/<peer>`), and
+     * the WebView is rebuilt from scratch whenever the activity is: remember the
+     * fragment, so the page comes back to the screen the user left, whether the
+     * activity was recreated or the process was restarted.
+     */
+    private fun rememberRoute() {
+        val fragment = view?.url?.let { Uri.parse(it).encodedFragment } ?: return
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(ROUTE, fragment).apply()
+    }
+
+    /** The remembered route as the `#fragment` to load the node's page with. */
+    private fun savedRoute(): String {
+        val fragment = getSharedPreferences(PREFS, MODE_PRIVATE).getString(ROUTE, "").orEmpty()
+        return if (fragment.isEmpty()) "" else "#$fragment"
     }
 
     /** What every messenger asks before it disappears: exit, restart or stay. */
@@ -283,6 +306,7 @@ class MainActivity : AppCompatActivity() {
         // announces the messages that arrive from now on.
         uiVisible = false
         service?.setUiVisible(false)
+        rememberRoute()
         view?.onPause()
         super.onPause()
     }
@@ -306,6 +330,7 @@ class MainActivity : AppCompatActivity() {
         // The service outlives the task now, so the callback into this dying
         // activity goes before it does.
         service?.clearPortListener()
+        rememberRoute()
         if (bound) {
             unbindService(nodeConnection)
             bound = false

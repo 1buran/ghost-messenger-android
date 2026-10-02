@@ -59,13 +59,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   notification brings the app back to the front. Leaving for real is what the
   Back dialog's Exit and the client's quit button are for; they stop the service
   and the process, as before.
+- The app comes back to the screen the user left. The page puts the open screen
+  into its URL fragment (`#chat/<peer>`, `#roster`, `#logs`, `#settings`), and the
+  activity remembers the fragment and loads the page with it: a swipe that
+  destroys the WebView, and a cold start, no longer drop the user back on the
+  roster. The core that serves the page is v0.7.0.
 
 ### Fixed
 
 - Swiping the app from the recents screen ends it now: `stopWithTask` and
   `START_NOT_STICKY` stop the service and the process instead of leaving a node
   running behind an empty task, which used to leave the app unlaunchable until
-  it was force-stopped from the system settings.
+  it was force-stopped from the system settings. Superseded later, when the
+  messenger learned to work in the background: the service survives the swipe
+  now, and a node without a UI is the point — the activity only binds to the
+  service and waits for its port.
 - The `MulticastLock` is acquired and released by the service instead of being
   taken on every activity creation and never given back.
 - mDNS registration and discovery happen once per node and are unregistered
