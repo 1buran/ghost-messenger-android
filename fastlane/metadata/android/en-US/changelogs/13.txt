@@ -1,0 +1,4 @@
+Swiping the app away no longer stops the messenger: it keeps running in the
+background, receives new messages and shows them in the shade, and tapping a
+notification brings it back to the front. To stop it for good, use Exit in the
+quit prompt.
