@@ -1,0 +1,3 @@
+Message notifications work now: the previous release prepared the notice but
+never handed the incoming message to it, so nothing appeared in the shade. The
+listener call has been fixed.
