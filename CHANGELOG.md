@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `fdroid` tasks install the standalone publisher
   [fdroidrepo](https://github.com/1buran/fdroidrepo) and run it against this
   repository; the credentials stay in `~/.config/ghost-messenger/publish.env`.
+- An incoming message now shows up in the notification shade: the service
+  listens to the node through the new core hook and posts a heads-up
+  notification with the sender and the message text. It pops up over the shade
+  and the platform takes it away after eight seconds unless it is tapped, and
+  messages from one peer replace each other while different peers stack. Nothing
+  is posted while the app is on screen — it is already showing the message — and
+  the notices are dropped when the app is opened or the node stops.
 
 ### Changed
 

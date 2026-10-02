@@ -12,8 +12,10 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Process
 import android.util.Log
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import ghost.Ghost
+import ghost.AndroidMessageListener
 
 /**
  * Keeps the messenger node alive while the UI is not visible.
@@ -27,6 +29,10 @@ import ghost.Ghost
  * is guarded by `sync.Once` and `Ghost.stopNode` does not close the loopback
  * listener — so this service is also the app's off switch: when it dies, the
  * process dies with it and the next start is cold.
+ *
+ * The service is also what turns an incoming message into a notification: the
+ * node announces every accepted message through [AndroidMessageListener], and
+ * the announcement has to reach the shade whether or not the WebView is alive.
  */
 class P2PService : Service() {
 
@@ -38,8 +44,26 @@ class P2PService : Service() {
         val service: P2PService get() = this@P2PService
     }
 
+    /**
+     * The app half of the incoming-message hook. The node calls it from the
+     * goroutines that handle messages, so it only hands the message to the main
+     * thread and returns: a notification must never block the node.
+     */
+    private inner class NodeListener : AndroidMessageListener {
+        override fun onIncomingMessage(alias: String, text: String, peer: String) {
+            mainHandler.post { onIncomingMessage(alias, text, peer) }
+        }
+    }
+
     private val binder = LocalBinder()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val nodeListener = NodeListener()
+
+    /** Set while an activity is on screen; the UI shows the message itself then. */
+    private var uiVisible = false
+
+    /** Ids of the message notifications in the shade, one per conversation. */
+    private val postedMessages = mutableSetOf<Int>()
 
     @Volatile private var started = false
     @Volatile private var shuttingDown = false
@@ -61,9 +85,20 @@ class P2PService : Service() {
         port?.let(onPort)
     }
 
+    /**
+     * The activity is or is no longer on screen. Called from the UI thread, which
+     * is also where [onIncomingMessage] runs, so the flag and the posted ids need
+     * no synchronization. A message that lands while the UI is visible is not
+     * announced: the app is already showing it.
+     */
+    fun setUiVisible(visible: Boolean) {
+        uiVisible = visible
+        if (visible) clearMessageNotifications()
+    }
+
     override fun onCreate() {
         super.onCreate()
-        GhostNotifications.ensureChannel(this)
+        GhostNotifications.ensureChannels(this)
         acquireMulticastLock()
         // Promote to foreground here and not in onStartCommand: the service may
         // also be created by a plain bind, and the notification has to be up
@@ -87,7 +122,9 @@ class P2PService : Service() {
 
         Thread {
             // gomobile exposes the Go ints as Long, the ports fit in an Int.
-            val httpPort = Ghost.startNode(filesDir.absolutePath).toInt()
+            // The node hands every accepted message to the listener, which is
+            // independent of the WebView: it may not be alive at all.
+            val httpPort = Ghost.startNode(filesDir.absolutePath, nodeListener).toInt()
             val p2pPort = Ghost.getP2PPort().toInt()
             val peerId = Ghost.getPeerID()
             Log.d(TAG, "node started: http=$httpPort p2p=$p2pPort peer=$peerId")
@@ -130,6 +167,7 @@ class P2PService : Service() {
         shuttingDown = true
 
         Log.d(TAG, "shutting down the node and the process")
+        clearMessageNotifications()
         stopForeground(STOP_FOREGROUND_REMOVE)
         discovery?.stop()
         discovery = null
@@ -138,6 +176,27 @@ class P2PService : Service() {
         multicastLock = null
 
         Process.killProcess(Process.myPid())
+    }
+
+    /**
+     * An incoming message, briefly, and only when the app is not on screen. One
+     * notification per conversation: the next message from the same peer replaces
+     * the previous one instead of piling up, while messages from other peers stay
+     * side by side.
+     */
+    private fun onIncomingMessage(alias: String, text: String, peer: String) {
+        if (uiVisible) return
+
+        val id = GhostNotifications.messageId(peer)
+        postedMessages.add(id)
+        NotificationManagerCompat.from(this)
+            .notify(id, GhostNotifications.message(this, alias, text))
+    }
+
+    private fun clearMessageNotifications() {
+        val manager = NotificationManagerCompat.from(this)
+        postedMessages.forEach { manager.cancel(it) }
+        postedMessages.clear()
     }
 
     private fun startDiscovery(port: Int, peerId: String) {

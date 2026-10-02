@@ -10,14 +10,18 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 
 /**
- * The single notification channel the app uses and the ids it posts under.
+ * The notification channels the app uses and the ids it posts under.
  *
  * It lives here and not in the service because both sides post: the service owns
- * the ongoing node notification, and the activity leaves the "tap to start"
- * notice behind when the app is restarted.
+ * the ongoing node notification and the incoming-message ones, and the activity
+ * leaves the "tap to start" notice behind when the app is restarted.
  */
 internal object GhostNotifications {
+    /** The ongoing node notification, owned by the service. */
     const val CHANNEL_ID = "p2p_service_channel"
+
+    /** Incoming messages. Separate and loud: a message has to break through. */
+    const val MESSAGE_CHANNEL_ID = "messages"
 
     /** The ongoing node notification, posted by the service. */
     const val NODE_ID = 1
@@ -25,19 +29,44 @@ internal object GhostNotifications {
     /** Left behind by a restart: the app cannot relaunch itself, the user can. */
     const val RESTART_ID = 2
 
+    /**
+     * Incoming-message ids start above the fixed ones, one per conversation, so a
+     * message replaces the previous one from the same peer instead of piling up,
+     * while messages from different peers stay in the shade side by side.
+     */
+    private const val MESSAGE_ID_BASE = 100
+
+    /** How long a message notification stays in the shade before it goes away. */
+    private const val MESSAGE_TIMEOUT_MS = 8_000L
+
     private const val OPEN_REQUEST = 10
 
-    fun ensureChannel(context: Context) {
+    fun ensureChannels(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "Messenger node",
-            NotificationManager.IMPORTANCE_LOW
-        ).apply {
-            description = "Keeps the peer-to-peer node reachable in the background"
-            setShowBadge(false)
-        }
-        manager.createNotificationChannel(channel)
+
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_ID,
+                "Messenger node",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Keeps the peer-to-peer node reachable in the background"
+                setShowBadge(false)
+            }
+        )
+
+        // The importance is what makes the message pop up above the shade and not
+        // just land in it; only the user can change it afterwards.
+        manager.createNotificationChannel(
+            NotificationChannel(
+                MESSAGE_CHANNEL_ID,
+                "Messages",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Incoming messages from your contacts"
+                setShowBadge(true)
+            }
+        )
     }
 
     /**
@@ -73,6 +102,27 @@ internal object GhostNotifications {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
+
+    /**
+     * An incoming message, briefly: it pops up over the shade and the platform
+     * takes it away after [MESSAGE_TIMEOUT_MS] unless the user taps it first.
+     * Tapping brings the app to the front where the whole message is.
+     */
+    fun message(context: Context, alias: String, text: String): Notification =
+        NotificationCompat.Builder(context, MESSAGE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_ghost)
+            .setContentTitle(alias.ifBlank { "Ghost Messenger" })
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .setTimeoutAfter(MESSAGE_TIMEOUT_MS)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+
+    /** The stable notification id of the conversation with the given peer. */
+    fun messageId(peer: String): Int = MESSAGE_ID_BASE + (peer.hashCode() and 0xffff)
 
     /**
      * The launcher's own intent, so a tap brings the running app back to the

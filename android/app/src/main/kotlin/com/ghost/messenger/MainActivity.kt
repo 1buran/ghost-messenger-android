@@ -33,6 +33,10 @@ class MainActivity : AppCompatActivity() {
     private var bound = false
     private var port = 0
 
+    /** The bound service, so the activity can tell it when it is on screen. */
+    private var service: P2PService? = null
+    private var uiVisible = false
+
     // File related:
     private var mFilePathCallback: ValueCallback<Array<Uri>>? = null
     private val REQUEST_CODE_FILE_PICKER = 101
@@ -42,10 +46,16 @@ class MainActivity : AppCompatActivity() {
     private val nodeConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             val service = (binder as? P2PService.LocalBinder)?.service ?: return
+            this@MainActivity.service = service
+            // A message that arrives while the UI is being built is not worth a
+            // notification; the activity is about to show it anyway.
+            service.setUiVisible(uiVisible)
             service.observePort { nodePort -> runOnUiThread { onNodePort(nodePort) } }
         }
 
-        override fun onServiceDisconnected(name: ComponentName?) {}
+        override fun onServiceDisconnected(name: ComponentName?) {
+            this@MainActivity.service = null
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -193,7 +203,7 @@ class MainActivity : AppCompatActivity() {
      * notice; when it does not, the notice is the way back.
      */
     private fun handOverRestart() {
-        GhostNotifications.ensureChannel(this)
+        GhostNotifications.ensureChannels(this)
         NotificationManagerCompat.from(this)
             .notify(GhostNotifications.RESTART_ID, GhostNotifications.restart(this))
         scheduleRestart()
@@ -241,12 +251,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        uiVisible = true
+        service?.setUiVisible(true)
         view?.onResume()
     }
 
     override fun onPause() {
         // The node keeps running in the service; the page does not need to burn
-        // battery on timers while it is not drawn.
+        // battery on timers while it is not drawn. The service has to know, so it
+        // announces the messages that arrive from now on.
+        uiVisible = false
+        service?.setUiVisible(false)
         view?.onPause()
         super.onPause()
     }
@@ -271,6 +286,7 @@ class MainActivity : AppCompatActivity() {
             unbindService(nodeConnection)
             bound = false
         }
+        service = null
         view?.let {
             (it.parent as? ViewGroup)?.removeView(it)
             it.destroy()
