@@ -31,10 +31,15 @@
       android:supportsRtl="true"
       android:enableOnBackInvokedCallback="true">
 
-    <!-- Main screen -->
+    <!-- Main screen. `singleTask` on purpose: every way back in — the launcher, a
+         notification, a message tap — has to bring the running app to the front
+         instead of stacking a second copy of it, with a fresh page and no logs,
+         on top of the first. A tap that arrives while the app is alive comes to
+         `onNewIntent`, so the WebView is never rebuilt under the user. -->
     <activity
         android:name=".MainActivity"
         android:configChanges="orientation|screenSize|keyboardHidden"
+        android:launchMode="singleTask"
         android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />

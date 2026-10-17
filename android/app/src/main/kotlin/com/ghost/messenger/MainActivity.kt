@@ -1,8 +1,6 @@
 package com.ghost.messenger
 
 import android.Manifest
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -269,34 +267,18 @@ class MainActivity : AppCompatActivity() {
      * A restart cannot be silent. Since Android 14 an app cannot start an
      * activity from the background unless the trigger is allowed — a visible
      * window, the launcher, or a system-sent PendingIntent — and an alarm is not
-     * on that list, so the process ends here and the restart is completed by the
-     * tap on the notice left in the shade.
+     * on that list. The process ends here, and the restart is finished by the tap
+     * on the notice left in the shade.
      *
-     * The alarm below is a best-effort fast path for devices that still allow it:
-     * when it lands, the app comes back on its own and [onCreate] clears the
-     * notice; when it does not, the notice is the way back.
+     * That notice is the only way back on purpose. An alarm was trying to race it
+     * for a moment, but an inexact alarm lands whenever the system feels like it:
+     * it fired into a running app and wiped the task under it, and the user saw a
+     * second copy of the app with no logs replace the first.
      */
     private fun handOverRestart() {
         GhostNotifications.ensureChannels(this)
         NotificationManagerCompat.from(this)
             .notify(GhostNotifications.RESTART_ID, GhostNotifications.restart(this))
-        scheduleRestart()
-    }
-
-    private fun scheduleRestart() {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        }
-        val pending = PendingIntent.getActivity(
-            this,
-            0,
-            intent,
-            PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val alarm = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        // Inexact on purpose: exact alarms need SCHEDULE_EXACT_ALARM on Android
-        // 12+, and a restart does not have to be accurate to the millisecond.
-        alarm.set(AlarmManager.RTC, System.currentTimeMillis() + 500, pending)
     }
 
     /**
@@ -327,6 +309,20 @@ class MainActivity : AppCompatActivity() {
         uiVisible = true
         service?.setUiVisible(true)
         view?.onResume()
+    }
+
+    /**
+     * A tap on a notification, a message or the launcher lands here while the app
+     * is alive, not in [onCreate]: the activity is `singleTask`, so the platform
+     * brings this instance to the front instead of stacking a second copy of the
+     * app — a fresh page with no logs — on top of it.
+     *
+     * Nothing to do, and nothing to reload: the page is alive and on the screen
+     * the user left it on.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        Log.d("GHOST", "brought to the front, the page keeps its state")
     }
 
     override fun onPause() {

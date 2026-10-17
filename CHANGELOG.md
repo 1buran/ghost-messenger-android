@@ -131,3 +131,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it for any remembered screen, the console included, so a launch that came back
   to the console stayed there. The core v0.7.3 keeps it for every screen but a
   chat, which is the one waiting for the roster to bring its peer in.
+- No second copy of the app any more. A tap on a notification while the app was
+  open could land on a fresh instance of it — a new page with no logs sliding over
+  the old one. Two things caused it: a restart armed an inexact alarm that started
+  the activity with `CLEAR_TASK`, and it landed whenever the system felt like it,
+  even into a running app; and the activity ran in the default `standard` launch
+  mode, so a second launch intent could stack another copy. The alarm is gone —
+  a restart ends with the notice, and its tap is the way back — and the activity
+  is `singleTask`, so every tap brings the running app to the front and the page
+  keeps its state.
