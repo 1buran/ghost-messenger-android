@@ -103,5 +103,24 @@ xc "fdroid serve"            # build and serve it locally for a pre-flight check
 - Keep the `[Unreleased]` section at the top and add entries there as part of
   the change set. Categories, in this order: `Backward Incompatible Changes`,
   `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
-- An app release is the `fdroid` tasks plus a tag; the core has its own release
-  line in its own repository, and the two move independently.
+
+An app release is a version bump, its release notes and a publish — there is no
+tag in this repository. `versionCode` is the marker the client compares, and the
+only tag in play is the core's `vX.Y.Z` that `ghost.version` pins. In order:
+
+1. `xc "fdroid version" X.Y.Z` — bumps `versionCode` and `versionName` in
+   `android/app/build.gradle`.
+2. Write `fastlane/metadata/android/en-US/changelogs/<new versionCode>.txt`: the
+   release notes the F-Droid client shows. The file is named after the code, not
+   the name.
+3. `xc "build"` — the signed APK, assembled from the pinned core.
+4. Commit `ghost.version`, `android/app/build.gradle` and the changelog file as
+   `chore: release X.Y.Z`, and push. Without that commit the next release starts
+   from the old `versionCode` and clients never see the update.
+5. `xc "fdroid publish"`, then `xc "fdroid check"`. The repository carries the
+   release only after the publish, and the client shows the new notes only if
+   step 2 came before it.
+
+The core keeps its own release line, its own tags and its own repository; the two
+move independently. The runbook with every command, and what each failure means,
+is the core's `RELEASING.md`.

@@ -356,21 +356,32 @@ Then republish, so the new digests reach the index.
 
 ### Publishing a release
 
-Four steps, three of them a task. The task names carry a space, so quote them,
-or run `xc` with no arguments and pick from the list:
+A release is a version bump, its release notes and a publish. Nothing is tagged
+here: `versionCode` is what the client compares, and the only tag in play is the
+core's `vX.Y.Z` that `ghost.version` pins. The task names carry a space, so quote
+them, or run `xc` with no arguments and pick from the list:
 
 ```sh
 xc "fdroid install"          # once per machine: go install fdroidrepo@v0.1.0
 xc "fdroid version" 1.1      # versionCode + 1, versionName 1.1, and a reminder
 $EDITOR fastlane/metadata/android/en-US/changelogs/2.txt   # what the client shows
-xc "fdroid publish"          # the core AAR + the signed APK + index + upload
+xc "build"                   # the pinned core AAR, then the signed APK
+git add ghost.version android/app/build.gradle \
+    fastlane/metadata/android/en-US/changelogs/2.txt
+git commit -m "chore: release 1.1" && git push
+xc "fdroid publish"          # the signed APK + index + upload
 xc "fdroid check"            # the password, the admin token and every published file
 ```
 
+The commit is part of the release, not bookkeeping: a `versionCode` left
+uncommitted goes back to the old number on the next build, and the client then
+offers nothing. The changelog file is named after the new `versionCode`, which is
+what the client reads as the release notes; write it before the publish, or the
+listing keeps showing the previous notes.
+
 `fdroid publish` requires `build`, which requires `core`: the pinned library
 `ghost-vX.Y.Z.aar` is fetched and checked, and only then is the APK assembled — an
-APK built from a stale artifact would ship an old client. Write the changelog file
-for the new `versionCode`, or the listing keeps showing the previous notes.
+APK built from a stale artifact would ship an old client.
 
 `fdroid check` is the phone-free verification: it reads the repository exactly
 like a client (401 without a password, `entry.json`, the index digest, every file
