@@ -1,0 +1,5 @@
+The chat no longer jumps to the bottom when a new message arrives. If you are
+reading history, a message-square counter appears with the number of unread
+messages; tap it to jump to the first unread one. Messages that arrive while you
+are on another screen are counted too, and your own messages still scroll to the
+bottom.
