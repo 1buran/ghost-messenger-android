@@ -1,0 +1,1 @@
+Technical messages and room notices now show their timestamps again.
