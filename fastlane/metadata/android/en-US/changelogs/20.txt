@@ -1,0 +1,3 @@
+Chat history is now saved on your device and restored when the app opens.
+Scroll to the top to load older messages, 25 at a time. Delivered messages keep
+their ACK mark.
