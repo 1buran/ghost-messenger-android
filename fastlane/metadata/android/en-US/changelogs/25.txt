@@ -1,0 +1,2 @@
+IRC Mode now starts read-only. Click a message name to choose a Quick Reply
+recipient; the To: chip can switch peers, open a DM, or be closed with X.
