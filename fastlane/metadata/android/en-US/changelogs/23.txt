@@ -1,0 +1,2 @@
+Switching between contacts now clears the previous chat immediately, so it no
+longer flashes before the new history loads.
