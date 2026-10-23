@@ -1,0 +1,2 @@
+Missed incoming messages are now counted: the chat tab shows the total and
+each contact shows its own unread badge.
