@@ -1,0 +1,4 @@
+Images now open full screen: tap one to view it, then tap it or press Back to
+close. In the chat, small pictures keep their original size, pictures
+comparable to the screen take 75% of the width, and only much larger ones fill
+the whole width. Images are centered under the sender line.
