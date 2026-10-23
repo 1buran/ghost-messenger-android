@@ -1,0 +1,2 @@
+Direct chats now open from a contact and show only that peer's history and
+live messages. Scroll up to load older messages; service notices stay global.
