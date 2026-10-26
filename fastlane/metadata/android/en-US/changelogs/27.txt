@@ -1,0 +1,3 @@
+Direct messages now show your own name on outgoing messages. Nicknames are
+printed without brackets and dimmed, so the message text stands out. Messages
+that failed to send are marked with a red left rail.
