@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.17.0: the roster gets a compact name form, a contact
+  actions menu and the shared neon scrollbar.
 - The foreground service owns the messenger node: it starts it, hands the
   loopback port out to the activity, and stops the node when it goes away. The
   activity no longer calls the core, so a slow node boot (storage, migrations,

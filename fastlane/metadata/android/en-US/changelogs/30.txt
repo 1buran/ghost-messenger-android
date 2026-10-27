@@ -1,0 +1,3 @@
+The roster got a cleaner name form with a Save / Broadcast button and an actions
+menu for each contact (Share, Tag, Remove). The screen now uses the same padding
+and thin neon scrollbar as the rest of the app. Built on core v0.17.0.
