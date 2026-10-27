@@ -1,0 +1,4 @@
+Identity sharing: open Settings to see your name and Ghost ID, then share a
+ghost://add/... link and its QR code with a contact. You can also share a saved
+contact from its row in the roster, and paste an invite back into Settings,
+under Add contact. The QR is drawn on the phone, so it works offline.

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Identity sharing: the Settings screen shows the local name and Ghost ID and
+  shares a `ghost://add/...` link with a locally drawn QR code. A saved contact
+  can be shared from its roster row, and an invite link or Peer ID can be pasted
+  back into the roster. The core release v0.16.0 provides the payload and the QR
+  image.
 - The Android app and the private F-Droid repository it ships through moved here
   from [ghost-messenger](https://github.com/1buran/ghost-messenger), which is the
   messenger core now: the Gradle project, the fastlane listing, the Worker, the
