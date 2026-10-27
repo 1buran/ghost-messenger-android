@@ -1,0 +1,4 @@
+Forward messages: select one or more messages, tap Forward, and choose one or
+more contacts. Forwarded text, HTML digests and images keep their original
+layout, with a small header naming the source. Up to 20 messages and 20
+recipients per batch.
