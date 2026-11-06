@@ -1,0 +1,6 @@
+The node now joins the DHT through IPNI mirrors as well, so the messenger
+can connect without a VPN when the default libp2p bootstrap addresses are
+blocked. This release also brings the CONNECTIONS tabs (CONTACTS, NEARBY,
+PENDING MEETS), the MEET handshake, incoming-message notifications and a
+quit dialog, and keeps it running in the background after the task is
+swiped away. Built on core v0.18.0.
