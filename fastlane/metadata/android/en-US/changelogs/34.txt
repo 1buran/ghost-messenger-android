@@ -1,0 +1,2 @@
+Ghost now advertises its Wi-Fi address, so other phones on the same local
+network can find it and MEET works. Built on core v0.19.1.
