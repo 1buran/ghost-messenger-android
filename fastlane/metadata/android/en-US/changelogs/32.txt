@@ -1,0 +1,4 @@
+The messenger now resolves the public DHT names through DNS-over-HTTPS when
+the phone's DNS is blocked, and falls back to explicit IPNI TCP/QUIC and
+WSS addresses if DoH is blocked too. This should keep it connectable on
+Wi-Fi and mobile networks that filter DNS. Built on core v0.18.1.
