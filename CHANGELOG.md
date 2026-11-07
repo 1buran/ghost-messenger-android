@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The Share button on an invite now opens the Android share sheet through
+  `GhostAndroid.share(title, text)`; the web client keeps its own share or copy
+  path.
+- `ghost://add/...` links open Ghost Messenger, including from other apps and QR
+  scanners, and import the contact through the existing `#add` route.
+- Contacts can carry short tags: add and remove them from the contact menu, and
+  see them in the roster row. The core validates and sanitizes them.
 - Identity sharing: the Settings screen shows the local name and Ghost ID and
   shares a `ghost://add/...` link with a locally drawn QR code. A saved contact
   can be shared from its roster row, and an invite link or Peer ID can be pasted
@@ -40,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.19.0.
 - The app pins core v0.17.0: the roster gets a compact name form, a contact
   actions menu and the shared neon scrollbar.
 - The foreground service owns the messenger node: it starts it, hands the

@@ -1,0 +1,4 @@
+The Share button on an invite now opens the Android share sheet, so a
+ghost://add/... link can be sent to any app. Tapping such a link opens Ghost
+Messenger and imports the contact. Contacts also gained tags: add and remove
+them from the contact menu without leaving it. Built on core v0.19.0.
