@@ -37,6 +37,9 @@ class MainActivity : AppCompatActivity() {
     private var bound = false
     private var port = 0
 
+    /** The `#add/...` route of a ghost:// link waiting for the node's port. */
+    private var pendingInvite = ""
+
     /** The bound service, so the activity can tell it when it is on screen. */
     private var service: P2PService? = null
     private var uiVisible = false
@@ -68,6 +71,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("GHOST", "MainActivity onCreate started")
+
+        pendingInvite = inviteRoute(intent)
 
         // A restart hands the app a notice to come back through; being here means
         // it is back, so the notice has done its job.
@@ -166,6 +171,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * The route a `ghost://add/...` link opens, as the `#add/<encoded invite>`
+     * fragment the page imports. Any other intent has no route.
+     */
+    private fun inviteRoute(intent: Intent?): String {
+        val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return ""
+        if (uri.scheme != "ghost" || uri.host != "add") return ""
+        return "#add/${Uri.encode(uri.toString())}"
+    }
+
     private fun setupBackHandling() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -190,10 +205,11 @@ class MainActivity : AppCompatActivity() {
                 .show()
             return
         }
-        if (port == nodePort) return
+        if (port == nodePort && pendingInvite.isEmpty()) return
 
         port = nodePort
-        val screen = savedRoute()
+        val screen = pendingInvite.ifEmpty { savedRoute() }
+        pendingInvite = ""
         Log.d("GHOST", "node is listening on $nodePort, opening ${screen.ifEmpty { "the boot screen" }}")
         view?.loadUrl("http://127.0.0.1:$nodePort$screen")
     }
@@ -291,6 +307,26 @@ class MainActivity : AppCompatActivity() {
         fun confirmExit() {
             runOnUiThread { showExitDialog() }
         }
+
+        /**
+         * Front-end hook: `GhostAndroid.share(title, text)`, the Share button in
+         * the invite dialog. A WebView has no Web Share API, so the system
+         * chooser is opened here; the web client keeps its own path.
+         */
+        @JavascriptInterface
+        fun share(title: String, text: String) {
+            runOnUiThread {
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, title)
+                    .putExtra(Intent.EXTRA_TEXT, text)
+                try {
+                    startActivity(Intent.createChooser(send, title))
+                } catch (e: Exception) {
+                    Log.e("GHOST", "cannot open the share chooser", e)
+                }
+            }
+        }
     }
 
     private fun askForNotificationPermission() {
@@ -312,17 +348,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * A tap on a notification, a message or the launcher lands here while the app
-     * is alive, not in [onCreate]: the activity is `singleTask`, so the platform
-     * brings this instance to the front instead of stacking a second copy of the
-     * app — a fresh page with no logs — on top of it.
+     * A tap on a notification, a message, the launcher or a ghost:// invite lands
+     * here while the app is alive, not in [onCreate]: the activity is
+     * `singleTask`, so the platform brings this instance to the front instead of
+     * stacking a second copy of the app — a fresh page with no logs — on top of
+     * it.
      *
-     * Nothing to do, and nothing to reload: the page is alive and on the screen
-     * the user left it on.
+     * An invite is the one intent with work to do: the page is already alive, so
+     * it is sent to the `#add/<encoded link>` fragment. When the node is still
+     * starting, the route waits in [pendingInvite] for its port.
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Log.d("GHOST", "brought to the front, the page keeps its state")
+        setIntent(intent)
+
+        val invite = inviteRoute(intent)
+        if (invite.isEmpty()) {
+            Log.d("GHOST", "brought to the front, the page keeps its state")
+            return
+        }
+
+        if (port > 0 && view != null) {
+            view?.loadUrl("http://127.0.0.1:$port$invite")
+        } else {
+            pendingInvite = invite
+        }
     }
 
     override fun onPause() {

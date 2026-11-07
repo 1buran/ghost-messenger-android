@@ -45,6 +45,15 @@
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
+      <!-- An invite is a ghost://add/<peer> link. The activity turns it into the
+           #add/<encoded link> fragment the page imports. A custom scheme needs
+           no verification and gets no permission. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="ghost" android:host="add" />
+      </intent-filter>
     </activity>
 
     <!-- Register our service. The node lives on after the task is swiped away:
