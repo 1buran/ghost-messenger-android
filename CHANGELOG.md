@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.20.0: message reactions with a configurable quick row.
 - The app pins core v0.19.0.
 - The app pins core v0.17.0: the roster gets a compact name form, a contact
   actions menu and the shared neon scrollbar.

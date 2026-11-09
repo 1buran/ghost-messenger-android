@@ -1,0 +1,3 @@
+Message reactions are here: choose from the full emoji palette or eight quick
+reactions, then tap a chip to set, replace or remove your own. The quick row
+can be changed in Settings. Built on core v0.20.0.
