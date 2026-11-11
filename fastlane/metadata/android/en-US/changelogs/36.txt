@@ -1,0 +1,4 @@
+Messages sent to an away contact are now kept for up to 15 days and delivered
+when the contact returns, instead of retrying forever. Sending is limited to
+saved contacts, and the local client API is protected against cross-site
+requests. Built on core v0.21.0.

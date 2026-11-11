@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.21.0: messages to an away contact wait for the peer and
+  are delivered when it returns, with a 15-day expiry and local send guards.
 - The app pins core v0.20.0: message reactions with a configurable quick row.
 - The app pins core v0.19.0.
 - The app pins core v0.17.0: the roster gets a compact name form, a contact
