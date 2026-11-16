@@ -1,0 +1,3 @@
+Quote and forward blocks now use a thin 1px rail, and the forward header lines
+up with it. The quote text sits closer to the rail.
+Built on core v0.24.1.
