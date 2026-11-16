@@ -1,0 +1,4 @@
+You can now quote a message into the composer with the usual "> " prefix, and
+quick-forward a message back to its conversation with an optional comment.
+Forwarded messages get an orange header and rail.
+Built on core v0.24.0.
