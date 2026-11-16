@@ -1,0 +1,4 @@
+You can now edit your messages: the change reaches the other side even if it
+comes back online later. Reaction changes made while a contact is away are
+delivered when it returns, and deleted messages got a cleaner marker.
+Built on core v0.23.0.
