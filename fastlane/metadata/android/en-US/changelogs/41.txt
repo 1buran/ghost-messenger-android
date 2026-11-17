@@ -1,0 +1,4 @@
+Search your messages from the chat header: a literal, case-insensitive
+search across the open conversation, or across all stored messages in IRC
+Mode. Tap a result to jump to it in the history.
+Built on core v0.25.0.
