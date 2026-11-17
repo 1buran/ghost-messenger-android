@@ -1,0 +1,4 @@
+The top navigation now fits narrow screens: roster and messages stay
+visible, and logs, settings and quit move into the more menu. Search takes
+the whole top bar on a phone.
+Built on core v0.26.0.
