@@ -1,0 +1,4 @@
+Media controls follow the dark theme, and a video the browser cannot
+decode no longer shows a black square: it offers the file for an
+external player.
+Built on core v0.27.1.
