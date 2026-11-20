@@ -1,0 +1,5 @@
+Send any file, not just images: transfers run in chunks with progress,
+resume after a disconnect, and keep the queue while the peer is offline.
+Received audio and video files play in a native player, and the transfer
+bar fades away when the file is ready.
+Built on core v0.27.0.
