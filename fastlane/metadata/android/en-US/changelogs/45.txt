@@ -1,0 +1,4 @@
+Chat history is grouped by day, with a date rule between days. Editing a
+message now opens one inline field under the row instead of a dialog; it
+grows with the text and scrolls itself above the input bar.
+Built on core v0.28.0.
