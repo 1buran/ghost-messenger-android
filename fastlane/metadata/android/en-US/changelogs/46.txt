@@ -1,0 +1,5 @@
+One account now works across several devices. On a new phone, choose Join
+existing account and open its pairing link from Settings on the phone already
+signed in. Settings lists the account devices. Contacts and messages stay under
+the same Ghost ID.
+Built on core v0.29.0.
