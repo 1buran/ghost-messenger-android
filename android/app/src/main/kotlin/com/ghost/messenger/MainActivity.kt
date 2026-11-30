@@ -37,8 +37,8 @@ class MainActivity : AppCompatActivity() {
     private var bound = false
     private var port = 0
 
-    /** The `#add/...` route of a ghost:// link waiting for the node's port. */
-    private var pendingInvite = ""
+    /** The `#add/...` or `#pair/...` route waiting for the node's port. */
+    private var pendingRoute = ""
 
     /** The bound service, so the activity can tell it when it is on screen. */
     private var service: P2PService? = null
@@ -72,7 +72,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         Log.d("GHOST", "MainActivity onCreate started")
 
-        pendingInvite = inviteRoute(intent)
+        pendingRoute = deepLinkRoute(intent)
 
         // A restart hands the app a notice to come back through; being here means
         // it is back, so the notice has done its job.
@@ -172,13 +172,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The route a `ghost://add/...` link opens, as the `#add/<encoded invite>`
-     * fragment the page imports. Any other intent has no route.
+     * The route a `ghost://add/...` or `ghost://pair/...` link opens, as the
+     * `#add/<encoded link>` or `#pair/<encoded link>` fragment the page reads.
+     * Any other intent has no route.
      */
-    private fun inviteRoute(intent: Intent?): String {
+    private fun deepLinkRoute(intent: Intent?): String {
         val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return ""
-        if (uri.scheme != "ghost" || uri.host != "add") return ""
-        return "#add/${Uri.encode(uri.toString())}"
+        if (uri.scheme != "ghost") return ""
+        return when (uri.host) {
+            "add" -> "#add/${Uri.encode(uri.toString())}"
+            "pair" -> "#pair/${Uri.encode(uri.toString())}"
+            else -> ""
+        }
     }
 
     private fun setupBackHandling() {
@@ -205,11 +210,11 @@ class MainActivity : AppCompatActivity() {
                 .show()
             return
         }
-        if (port == nodePort && pendingInvite.isEmpty()) return
+        if (port == nodePort && pendingRoute.isEmpty()) return
 
         port = nodePort
-        val screen = pendingInvite.ifEmpty { savedRoute() }
-        pendingInvite = ""
+        val screen = pendingRoute.ifEmpty { savedRoute() }
+        pendingRoute = ""
         Log.d("GHOST", "node is listening on $nodePort, opening ${screen.ifEmpty { "the boot screen" }}")
         view?.loadUrl("http://127.0.0.1:$nodePort$screen")
     }
@@ -348,30 +353,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * A tap on a notification, a message, the launcher or a ghost:// invite lands
+     * A tap on a notification, a message, the launcher or a ghost:// link lands
      * here while the app is alive, not in [onCreate]: the activity is
      * `singleTask`, so the platform brings this instance to the front instead of
      * stacking a second copy of the app — a fresh page with no logs — on top of
      * it.
      *
-     * An invite is the one intent with work to do: the page is already alive, so
-     * it is sent to the `#add/<encoded link>` fragment. When the node is still
-     * starting, the route waits in [pendingInvite] for its port.
+     * A deep link is the one intent with work to do: the page is already alive,
+     * so it is sent to the `#add/<encoded link>` or `#pair/<encoded link>`
+     * fragment. When the node is still starting, the route waits in
+     * [pendingRoute] for its port.
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
 
-        val invite = inviteRoute(intent)
-        if (invite.isEmpty()) {
+        val route = deepLinkRoute(intent)
+        if (route.isEmpty()) {
             Log.d("GHOST", "brought to the front, the page keeps its state")
             return
         }
 
         if (port > 0 && view != null) {
-            view?.loadUrl("http://127.0.0.1:$port$invite")
+            view?.loadUrl("http://127.0.0.1:$port$route")
         } else {
-            pendingInvite = invite
+            pendingRoute = route
         }
     }
 

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   path.
 - `ghost://add/...` links open Ghost Messenger, including from other apps and QR
   scanners, and import the contact through the existing `#add` route.
+- `ghost://pair/...` links open Ghost Messenger and fill the core's pairing field
+  through the `#pair` route, including when scanned outside the app.
 - Contacts can carry short tags: add and remove them from the contact menu, and
   see them in the roster row. The core validates and sanitizes them.
 - Identity sharing: the Settings screen shows the local name and Ghost ID and
@@ -47,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.29.0: one account can pair several devices, a new device
+  joins an existing account through onboarding, and Settings lists the account
+  devices.
 - The app pins core v0.21.0: messages to an away contact wait for the peer and
   are delivered when it returns, with a 15-day expiry and local send guards.
 - The app pins core v0.20.0: message reactions with a configurable quick row.
