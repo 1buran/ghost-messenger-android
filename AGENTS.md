@@ -9,8 +9,10 @@ Instructions for AI agents working in this repository.
   outside the repo) describing what changed and why. Write new entries at the
   beginning of the file (newest first) using the `@date`, `@title` and `@pt`
   markers.
-- Update `CHANGELOG.md` under `[Unreleased]` in the same change set for every
-  notable change; do not defer changelog assembly to release time.
+- Update `CHANGELOG.md` under `[Unreleased]` only immediately before a commit,
+  never during review, testing or intermediate iterations. Describe the final
+  state and the net change against the previous commit or release; do not log
+  each intermediate fix or rework. Keep the section compact.
 
 ## Language policy
 
@@ -100,9 +102,11 @@ xc "fdroid serve"            # build and serve it locally for a pre-flight check
 - `CHANGELOG.md` follows [Keep a
   Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
   [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-- Keep the `[Unreleased]` section at the top and add entries there as part of
-  the change set. Categories, in this order: `Backward Incompatible Changes`,
-  `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
+- Keep the `[Unreleased]` section at the top. Assemble its entries immediately
+  before the commit from the final diff; do not append during review or testing.
+  Describe the net change, not every iteration. Categories, in this order:
+  `Backward Incompatible Changes`, `Added`, `Changed`, `Deprecated`, `Removed`,
+  `Fixed`, `Security`.
 
 An app release is a version bump, its release notes and a publish — there is no
 tag in this repository. `versionCode` is the marker the client compares, and the
