@@ -1,0 +1,6 @@
+Contact sync: a newly paired phone now shows "Syncing contacts", downloads
+the account roster and asks for a restart; after it reopens, every contact,
+alias and tag from the account is there. Saved contacts learn about a new
+account device automatically, and the pairing QR is easier to scan. Chat
+history is not synced yet.
+Built on core v0.30.0.
