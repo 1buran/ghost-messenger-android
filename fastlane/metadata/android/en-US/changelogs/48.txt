@@ -1,0 +1,6 @@
+Contact changes now spread between linked devices: add, rename, tag or
+delete a contact on one phone and the others update shortly after.
+Settings marks which account devices are online. Update every linked
+device: the multi-device protocol changed, so older builds cannot pair
+or sync.
+Built on core v0.31.0.
