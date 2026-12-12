@@ -1,0 +1,8 @@
+Chat history now follows your account: a newly paired phone downloads the
+messages from the other devices before it opens, and delivered and edited
+statuses, deletions and reactions stay in sync across them. The account owner
+can revoke another device from Settings; the revoked phone erases its local
+data. Pairing shows a step-by-step progress timeline, and the restart screen
+reports when the message history has synced. Update every linked device to get
+history sync and revocation.
+Built on core v0.32.0.
