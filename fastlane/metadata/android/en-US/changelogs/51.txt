@@ -1,0 +1,5 @@
+A new account now opens Connections after onboarding, so you can set your name
+right away. The name row, hints, empty states and device list are easier to
+read, the log keeps its first lines visible, and startup logs list every
+stream protocol.
+Built on core v0.33.0.
