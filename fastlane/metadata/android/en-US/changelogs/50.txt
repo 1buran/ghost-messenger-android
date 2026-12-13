@@ -1,0 +1,2 @@
+Replication progress is now visible in the log: device certificates, device lists, contacts, peer nodes and message-log pages report their counts and versions.
+Built on core v0.32.1.

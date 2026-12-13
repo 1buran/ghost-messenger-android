@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.32.1: replication progress is visible in the log for
+  device certificates, device lists, contacts, nodes and message log pages.
 - The app pins core v0.32.0: a newly paired device syncs the account's message
   history, delivery and edit statuses, deletions and reactions converge between
   linked devices, and the account owner can revoke another device from Settings.
