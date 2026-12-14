@@ -1,0 +1,4 @@
+Fixed creating a new account from onboarding: the page now reloads onto
+Connections instead of leaving the onboarding screen on top with a disabled
+button.
+Built on core v0.35.1.
