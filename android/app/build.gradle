@@ -21,8 +21,8 @@ android {
         applicationId "com.ghost.messenger"
         minSdk 30
         targetSdk 34
-        versionCode 51
-        versionName "1.38.0"
+        versionCode 52
+        versionName "1.39.0"
         // The Go core carries a copy of itself per ABI: the four of them weigh
         // about 164 MB, one is about 40 MB. Phones have been arm64 since 2016,
         // and the private repository is published for this machine's own phone,

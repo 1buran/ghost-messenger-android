@@ -1,0 +1,6 @@
+Bots now use the typed bot protocol: the command menu is rendered from their
+manifest and updates itself, and bot contacts are recognized automatically.
+MEET requests accepted while the peer is offline are delivered later, and
+sharing any contact — including bots — now produces a v2 account link.
+Legacy v1 invite links and old protocol fallbacks are removed.
+Built on core v0.35.0.

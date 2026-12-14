@@ -49,6 +49,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.35.0: bots use the typed bot protocol with a
+  server-rendered command menu, MEET accepts retry for offline peers, and sharing
+  contacts uses v2 account links; legacy v1 invites, the v1 message envelope and
+  the old MEET type are removed.
 - The app pins core v0.32.1: replication progress is visible in the log for
   device certificates, device lists, contacts, nodes and message log pages.
 - The app pins core v0.32.0: a newly paired device syncs the account's message
