@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.38.0: bot HTML messages can carry quick-command buttons
+  with default, success, danger and neutral accents; the buttons stay muted at
+  rest and restore their accent on hover.
 - The app pins core v0.36.0: the bot command menu filters by prefix, supports
   Up/Down and Enter selection, stays closed once a manifest is stored, hides its
   scrollbar, and rejects an empty `/` command; startup logs list stream

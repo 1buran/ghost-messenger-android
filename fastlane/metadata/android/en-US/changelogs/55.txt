@@ -1,0 +1,5 @@
+Bot HTML messages can now show quick-command buttons: tap a button in a bot
+card to send its command without typing, for example to queue releases or page
+through /search results. Buttons stay muted at rest, brighten on hover, and
+support success, danger and neutral accents.
+Built on core v0.38.0.
