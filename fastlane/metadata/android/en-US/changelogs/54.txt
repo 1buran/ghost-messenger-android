@@ -1,0 +1,5 @@
+The bot command menu now filters commands as you type, lets you choose one with
+Up/Down and Enter, stays closed once the bot's manifest is known, and opens only
+the /start suggestion until then. An empty `/` command can no longer be sent,
+and the menu scrolls without a visible scrollbar.
+Built on core v0.36.0.

@@ -49,6 +49,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.36.0: the bot command menu filters by prefix, supports
+  Up/Down and Enter selection, stays closed once a manifest is stored, hides its
+  scrollbar, and rejects an empty `/` command; startup logs list stream
+  protocols as separate lines.
 - The app pins core v0.35.0: bots use the typed bot protocol with a
   server-rendered command menu, MEET accepts retry for offline peers, and sharing
   contacts uses v2 account links; legacy v1 invites, the v1 message envelope and
