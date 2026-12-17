@@ -222,6 +222,7 @@ fdroid/
 ├── worker.js            the Worker: private Basic auth or public reads, admin token on writes
 ├── repo.json            private beta repository description
 ├── repo-public.json     public repository description
+├── repo-public-qr.png   QR code that adds the public repository with its fingerprint
 └── icon.png             1024x1024, the repository and listing icon
 fastlane/metadata/android/en-US/
 ├── title.txt, short_description.txt, full_description.txt

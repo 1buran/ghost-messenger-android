@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one, and `fdroid publish public`, `fdroid check public` and `fdroid qr public`
   drive it. Both repositories share the app and index signing keys and one
   `versionCode` counter: pre-releases go to beta only, stable releases to both.
+- `fdroid/repo-public-qr.png` stores the public repository QR code with its
+  fingerprint; the core README hotlinks it.
 - The Share button on an invite now opens the Android share sheet through
   `GhostAndroid.share(title, text)`; the web client keeps its own share or copy
   path.
