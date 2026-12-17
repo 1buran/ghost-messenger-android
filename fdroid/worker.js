@@ -1,13 +1,14 @@
-// The private F-Droid repository of Ghost Messenger.
+// The F-Droid repository of Ghost Messenger, private or public.
 //
 // The Worker is deployed by hand in the Cloudflare dashboard: it owns an R2
-// bucket binding called REPO and three secrets. See the "F-Droid" section of
-// README.md for the one-time setup.
+// bucket binding called REPO and the bindings and secrets the deployment needs.
+// See the "F-Droid" section of README.md for the one-time setup.
 //
-// Reads are guarded with HTTP Basic auth, because that is the only scheme the
-// F-Droid client sends (it cannot do bearer tokens, Cloudflare Access or
-// signed URLs). Writes need the admin token, so the credentials the phone
-// carries cannot change the repository.
+// A private deployment guards reads with HTTP Basic auth, because that is the
+// only scheme the F-Droid client sends (it cannot do bearer tokens, Cloudflare
+// Access or signed URLs). A public deployment sets PUBLIC_READS to "true" and
+// serves reads without credentials. Writes always need the admin token, so the
+// credentials the phone carries cannot change the repository.
 //
 // The bucket stays private: the objects are never served by Cloudflare directly
 // and no r2.dev address is enabled.
@@ -22,7 +23,7 @@ export default {
     if (request.method === "PUT" || request.method === "DELETE") {
       // Fail closed: a missing token is reported as a forbidden write, so an
       // unauthenticated caller learns nothing about the configuration.
-      if (!safeEqual(request.headers.get("Authorization") || "", `Bearer ${env.ADMIN_TOKEN ?? ""}`)) {
+      if (!env.ADMIN_TOKEN || !safeEqual(request.headers.get("Authorization") || "", `Bearer ${env.ADMIN_TOKEN}`)) {
         return new Response("forbidden\n", { status: 403 });
       }
       if (!isR2Bucket(env.REPO)) return configurationError(env);
@@ -36,7 +37,7 @@ export default {
       return new Response(`stored ${stored.size} bytes\n`, { status: 201 });
     }
 
-    if (!basicAuthOK(request.headers.get("Authorization"), env)) {
+    if (env.PUBLIC_READS !== "true" && !basicAuthOK(request.headers.get("Authorization"), env)) {
       return new Response("unauthorized\n", {
         status: 401,
         headers: {
@@ -120,6 +121,7 @@ function parseRange(value) {
 
 function basicAuthOK(header, env) {
   if (!header || !header.startsWith("Basic ")) return false;
+  if (!env.BASIC_USER || !env.BASIC_PASS) return false;
   let decoded;
   try {
     decoded = atob(header.slice("Basic ".length));

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A public F-Droid repository for stable releases ships next to the private
+  beta one: the same `fdroid/worker.js` serves reads anonymously when
+  `PUBLIC_READS=true` while writes stay behind `ADMIN_TOKEN`, `fdroid/repo.json`
+  describes the private beta repository and `fdroid/repo-public.json` the public
+  one, and `fdroid publish public`, `fdroid check public` and `fdroid qr public`
+  drive it. Both repositories share the app and index signing keys and one
+  `versionCode` counter: pre-releases go to beta only, stable releases to both.
 - The Share button on an invite now opens the Android share sheet through
   `GhostAndroid.share(title, text)`; the web client keeps its own share or copy
   path.
@@ -49,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The `fdroid` publisher is pinned to `fdroidrepo` v0.2.0, which adds public
+  repositories; the private repository is renamed to Ghost Messenger Beta and
+  its credentials stay in `publish.env`, while the public repository uses
+  `publish-public.env` without reader credentials.
 - The app pins core v0.38.0: bot HTML messages can carry quick-command buttons
   with default, success, danger and neutral accents; the buttons stay muted at
   rest and restore their accent on hover.

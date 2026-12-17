@@ -20,8 +20,8 @@ Instructions for AI agents working in this repository.
 
 ## About the project
 
-The Android app of Ghost Messenger and the private F-Droid repository it ships
-through. The messenger core is a separate Go module,
+The Android app of Ghost Messenger and the private beta and public F-Droid
+repositories it ships through. The messenger core is a separate Go module,
 [ghost-messenger](https://github.com/1buran/ghost-messenger), which this
 repository consumes as a signed artifact — `ghost-vX.Y.Z.aar` from a GitHub
 release, pinned in `ghost.version` — and never builds. The step-by-step release
@@ -30,27 +30,31 @@ runbook, across both repositories, lives there as
 
 ## Layout
 
-| Path                                  | What it is                                                                                                                                                                  |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `android/`                            | The Gradle project. The wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed on purpose: a fresh clone has to build without Android Studio having been there. |
-| `android/app/libs/ghost-vX.Y.Z.aar`   | The core artifact, fetched by the `core` task, gitignored.                                                                                                                  |
-| `android/keystore.properties`         | Gitignored; points at the keystore in `~/.config/ghost-messenger/`.                                                                                                         |
-| `fastlane/metadata/android/<locale>/` | The listing the F-Droid client shows: title, descriptions, screenshots and `changelogs/<versionCode>.txt`.                                                                  |
-| `fdroid/worker.js`                    | The Cloudflare Worker that serves the repository: Basic auth on reads, admin token on writes, an R2 bucket behind it. Deployed by hand in the dashboard.                    |
-| `fdroid/repo.json`                    | The facts the index carries that the APK cannot say: licence, author, links, categories, locale, first-publish date, icon paths.                                            |
-| `fdroid/icon.png`                     | 1024×1024, and three things at once: the repository icon, the listing icon and the source of the launcher mipmaps under `android/app/src/main/res/mipmap-*`.                |
-| `ghost.version`                       | The tag of the core release this app is built against.                                                                                                                      |
+| Path                                  | What it is                                                                                                                                                                                                              |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `android/`                            | The Gradle project. The wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) is committed on purpose: a fresh clone has to build without Android Studio having been there.                                             |
+| `android/app/libs/ghost-vX.Y.Z.aar`   | The core artifact, fetched by the `core` task, gitignored.                                                                                                                                                              |
+| `android/keystore.properties`         | Gitignored; points at the keystore in `~/.config/ghost-messenger/`.                                                                                                                                                     |
+| `fastlane/metadata/android/<locale>/` | The listing the F-Droid client shows: title, descriptions, screenshots and `changelogs/<versionCode>.txt`.                                                                                                              |
+| `fdroid/worker.js`                    | The Cloudflare Worker that serves a repository: Basic auth on reads for private, anonymous reads with `PUBLIC_READS=true` for public, admin token on writes, an R2 bucket behind it. Deployed by hand in the dashboard. |
+| `fdroid/repo.json`                    | The facts the private beta index carries that the APK cannot say: licence, author, links, categories, locale, first-publish date, icon paths.                                                                           |
+| `fdroid/repo-public.json`             | The same facts for the public stable repository.                                                                                                                                                                        |
+| `fdroid/icon.png`                     | 1024×1024, and three things at once: the repository icon, the listing icon and the source of the launcher mipmaps under `android/app/src/main/res/mipmap-*`.                                                            |
+| `ghost.version`                       | The tag of the core release this app is built against.                                                                                                                                                                  |
 
 ## Commands
 
 ```sh
-xc "core"                    # fetch the core library at the pinned version, check its sha256
-xc "build"                   # core, then ./gradlew --quiet assembleRelease
-xc "fdroid version" <name>   # bump versionCode and versionName
-xc "fdroid publish"          # core + APK + index + upload
-xc "fdroid check"            # verify the deployed repository
-xc "fdroid qr"               # the two QR codes that add the repository to a phone
-xc "fdroid serve"            # build and serve it locally for a pre-flight check
+xc "core"                   # fetch the core library at the pinned version, check its sha256
+xc "build"                  # core, then ./gradlew --quiet assembleRelease
+xc "fdroid version" <name>  # bump versionCode and versionName
+xc "fdroid publish"         # core + APK + index + upload to private beta
+xc "fdroid publish public"  # core + APK + index + upload to public stable
+xc "fdroid check"           # verify the private beta repository
+xc "fdroid check public"    # verify the public repository
+xc "fdroid qr"              # the QR codes for the private beta repository
+xc "fdroid qr public"       # the QR codes for the public repository
+xc "fdroid serve"           # build and serve private beta locally for a pre-flight check
 ```
 
 ## Rules that must not be broken
@@ -63,6 +67,10 @@ xc "fdroid serve"            # build and serve it locally for a pre-flight check
   one needs its `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`
   or the client keeps showing the previous release notes. `versionName` is read
   from the APK, so `android/app/build.gradle` is the single source of truth.
+  Both repositories share one `versionCode` counter: pre-releases go to private
+  beta only, stable releases go to both, and a stable build follows the
+  pre-releases with a higher number. Both repositories share the app signing
+  key and the index signing key.
 - **The APK must stay under the host's request body limit** (100 MB on the
   reference Cloudflare plan). That is why `ndk.abiFilters` keeps only
   `arm64-v8a` and why the core is published as an arm64-only artifact with
@@ -75,16 +83,19 @@ xc "fdroid serve"            # build and serve it locally for a pre-flight check
   `entry.jar` published last — lives in that repository.
 - **Secrets stay outside the repo.** The keystore is in
   `~/.config/ghost-messenger/`, the publishing credentials in
-  `~/.config/ghost-messenger/publish.env`. The tasks pass `-env` explicitly,
+  `~/.config/ghost-messenger/publish.env` for private beta and
+  `~/.config/ghost-messenger/publish-public.env` for public (no `BASIC_*` keys
+  there: that is what marks it public). The tasks pass `-env` explicitly,
   because the publisher defaults to `~/.config/fdroidrepo/publish.env`. Back the
   keystore up: losing it means the app can only be reinstalled, never updated.
 - **The icon is one file with three roles.** A replacement is a PNG (at least
   512×512, subject inside the central 60%, transparent corners) and the mipmaps
   must be regenerated from it, or the app keeps the old launcher icon. The
   procedure is in `README.md`.
-- **The Worker is the single source of truth for the host.** It is pasted into
-  the Cloudflare dashboard by hand; the repository only adds a route, a bucket
-  binding and three secrets.
+- **The Worker is the single source of truth for the host.** The same file is
+  pasted into both Cloudflare dashboard Workers by hand: the private one binds
+  `REPO`, `BASIC_USER`, `BASIC_PASS` and `ADMIN_TOKEN`; the public one binds its
+  own `REPO`, `ADMIN_TOKEN` and `PUBLIC_READS=true`.
 
 ## Commit & Pull Request Guidelines
 
@@ -110,7 +121,9 @@ xc "fdroid serve"            # build and serve it locally for a pre-flight check
 
 An app release is a version bump, its release notes and a publish — there is no
 tag in this repository. `versionCode` is the marker the client compares, and the
-only tag in play is the core's `vX.Y.Z` that `ghost.version` pins. In order:
+only tag in play is the core's `vX.Y.Z` that `ghost.version` pins. A pre-release
+is published to private beta only; a stable release is published to both. In
+order:
 
 1. `xc "fdroid version" X.Y.Z` — bumps `versionCode` and `versionName` in
    `android/app/build.gradle`.
@@ -121,9 +134,10 @@ only tag in play is the core's `vX.Y.Z` that `ghost.version` pins. In order:
 4. Commit `ghost.version`, `android/app/build.gradle` and the changelog file as
    `chore: release X.Y.Z`, and push. Without that commit the next release starts
    from the old `versionCode` and clients never see the update.
-5. `xc "fdroid publish"`, then `xc "fdroid check"`. The repository carries the
-   release only after the publish, and the client shows the new notes only if
-   step 2 came before it.
+5. `xc "fdroid publish"` and `xc "fdroid check"` for private beta; for a stable
+   release also run `xc "fdroid publish public"` and `xc "fdroid check public"`.
+   The repositories carry the release only after the publish, and the client
+   shows the new notes only if step 2 came before it.
 
 The core keeps its own release line, its own tags and its own repository; the two
 move independently. The runbook with every command, and what each failure means,

@@ -1,7 +1,7 @@
 # Ghost Messenger Android
 
 The Android app of [Ghost Messenger](https://github.com/1buran/ghost-messenger)
-and the private F-Droid repository it ships through.
+and the private beta and public F-Droid repositories it ships through.
 
 The messenger core is a separate Go module: this repository does not build it. It
 takes the core as a signed artifact, `ghost-vX.Y.Z.aar`, from a release of that
@@ -93,38 +93,63 @@ echo "✍️  write fastlane/metadata/android/en-US/changelogs/${NEXT}.txt, then
 Install the publisher, which is a separate command and not part of this repository
 
 ```
-go install github.com/1buran/fdroidrepo@v0.1.0
+go install github.com/1buran/fdroidrepo@v0.2.0
 ```
 
 ### fdroid publish
 req:  build
 
-Index the built APK and publish the private F-Droid repository
+Index the built APK and publish it to the private beta F-Droid repository
 
 ```
 fdroidrepo -env ~/.config/ghost-messenger/publish.env
 ```
 
+### fdroid publish public
+req:  build
+
+Index the built APK and publish it to the public F-Droid repository
+
+```
+fdroidrepo -config fdroid/repo-public.json -env ~/.config/ghost-messenger/publish-public.env
+```
+
 ### fdroid check
 
-Check the published repository through the Worker: the password, the admin token and every file the index names
+Check the private beta repository through its Worker: the password, the admin token and every file the index names
 
 ```
 fdroidrepo -check -env ~/.config/ghost-messenger/publish.env
 ```
 
+### fdroid check public
+
+Check the public repository through its Worker: anonymous reads, the admin token and every file the index names
+
+```
+fdroidrepo -check -env ~/.config/ghost-messenger/publish-public.env
+```
+
 ### fdroid qr
 
-Draw the QR codes that add the repository to a phone right in the terminal: one carries the credentials and the fingerprint, the other only the address (needs `qrencode`)
+Draw the QR codes that add the private beta repository to a phone right in the terminal: one carries the credentials and the fingerprint, the other only the address (needs `qrencode`)
 
 ```
 fdroidrepo -qr -env ~/.config/ghost-messenger/publish.env
 ```
 
+### fdroid qr public
+
+Draw the QR codes that add the public repository to a phone right in the terminal: one carries the fingerprint, the other only the address (needs `qrencode`)
+
+```
+fdroidrepo -qr -env ~/.config/ghost-messenger/publish-public.env
+```
+
 ### fdroid serve
 req:  build
 
-Serve the repository locally with the same Basic auth, for a pre-flight check over adb reverse
+Serve the private beta repository locally with the same Basic auth, for a pre-flight check over adb reverse
 
 ```
 fdroidrepo -no-publish -serve :8080 -env ~/.config/ghost-messenger/publish.env
@@ -175,22 +200,28 @@ client — and what would close them.
 
 ## F-Droid
 
-The app ships through a private F-Droid repository: a Cloudflare Worker in front
-of an R2 bucket, where reads need a password and writes need a separate admin
-token. The repository address is a `*.workers.dev` subdomain, because Cloudflare
-Pages cannot host the APK (25 MiB per file) and GitHub Pages cannot ask for a
-password.
+The app ships through two F-Droid repositories: the private beta repository and
+the public stable one. Each is a Cloudflare Worker in front of its own R2 bucket.
+
+The private beta repository guards reads with HTTP Basic auth and needs a
+separate admin token for writes. The public repository serves reads without
+credentials and keeps the same admin token on writes. Both addresses are
+`*.workers.dev` subdomains, because Cloudflare Pages cannot host the APK (25 MiB
+per file) and GitHub Pages cannot ask for a password.
 
 The F-Droid client is the consumer: it speaks HTTP Basic auth and nothing else,
-so the password is what protects the repository, and the signed index is what
-protects the phone from a swapped APK.
+so a password is what protects the private repository, while a public one relies
+on the signed index to protect the phone from a swapped APK. Both repositories
+share the APK signing key and the index signing key, so a beta user can move to
+the public repository as an ordinary update once its `versionCode` is higher.
 
 ### What lives where
 
 ```
 fdroid/
-├── worker.js            the Worker: Basic auth on reads, admin token on writes
-├── repo.json            repository name, licence, author, categories, links
+├── worker.js            the Worker: private Basic auth or public reads, admin token on writes
+├── repo.json            private beta repository description
+├── repo-public.json     public repository description
 └── icon.png             1024x1024, the repository and listing icon
 fastlane/metadata/android/en-US/
 ├── title.txt, short_description.txt, full_description.txt
@@ -204,11 +235,12 @@ and uploads the repository. It treats this project as any other, installs with
 `go install` (the `fdroid install` task) and is pinned at a version there, so
 the knowledge of what the F-Droid client wants lives in its repository.
 
-Nothing secret is in the tree. The keys live in
-`~/.config/ghost-messenger/` and the publisher's credentials in
-`~/.config/ghost-messenger/publish.env`; both are outside the repository, and
-`android/keystore.properties` and `publish.env` are gitignored. The tasks pass
-that path explicitly, because the command defaults to its own
+Nothing secret is in the tree. The keys and the keystore properties live in
+`~/.config/ghost-messenger/` (with `android/keystore.properties` gitignored),
+and the publishing credentials in `~/.config/ghost-messenger/publish.env` for
+the private beta repository and `~/.config/ghost-messenger/publish-public.env`
+for the public one; all are outside the repository. The tasks pass those paths
+explicitly, because the command defaults to its own
 `~/.config/fdroidrepo/publish.env`.
 
 ### The APK size budget
@@ -278,25 +310,31 @@ Check both with `magick fdroid/icon.png -format '%[pixel:p{0,0}]' info:`; the
 corner should read `srgba(0,0,0,0)` and the pixels inside the art should stay
 opaque.
 
-Then republish, so the new digests reach the index.
+Then republish to both repositories, so the new digests reach both indexes.
 
 ### One-time setup
 
-1. Create an R2 bucket (`ghost-messenger-fdroid`) in the Cloudflare dashboard.
-   Do not enable its public `r2.dev` address: the objects are served only
-   through the Worker, which is what enforces the password.
+The private beta repository and the public repository are two separate Workers
+with their own R2 buckets; both use the same `fdroid/worker.js` and the same
+signing keys.
 
-2. Create a Worker, paste `fdroid/worker.js` and add:
+1. Create the R2 bucket of the private beta repository
+   (`ghost-messenger-fdroid`) in the Cloudflare dashboard. Do not enable its
+   public `r2.dev` address: the objects are served only through the Worker, which
+   is what enforces the password.
 
-   | Binding | Type | Value |
-   | --- | --- | --- |
-   | `REPO` | R2 bucket | `ghost-messenger-fdroid` |
-   | `BASIC_USER` | secret | the reader name, for example `ghost` |
-   | `BASIC_PASS` | secret | a long password (this is the only lock) |
-   | `ADMIN_TOKEN` | secret | a second long random value, for publishing |
+2. Create the private beta Worker, paste `fdroid/worker.js` and add:
 
-   The Worker answers at `https://<worker>.<account>.workers.dev`, and the
-   repository address is that URL with `/repo` appended.
+   | Binding       | Type      | Value                                      |
+   | ------------- | --------- | ------------------------------------------ |
+   | `REPO`        | R2 bucket | `ghost-messenger-fdroid`                   |
+   | `BASIC_USER`  | secret    | the reader name, for example `ghost`       |
+   | `BASIC_PASS`  | secret    | a long password (this is the only lock)    |
+   | `ADMIN_TOKEN` | secret    | a second long random value, for publishing |
+
+   Leave `PUBLIC_READS` unset: without it the Worker keeps requiring Basic auth
+   on reads. The Worker answers at `https://<worker>.<account>.workers.dev`, and
+   the repository address is that URL with `/repo` appended.
 
    Add them in the **Production** environment and press **Deploy** afterwards:
    settings changes create a new version, and the running one keeps its old
@@ -304,9 +342,23 @@ Then republish, so the new digests reach the index.
    answers `500` with the names it does see, which is what tells a typo in a
    binding name apart from a version that was never deployed.
 
-3. Create the signing keys. Both aliases live in one keystore, because that is
+3. Create the public R2 bucket (`ghost-messenger-fdroid-public`) and the public
+   Worker the same way: paste the same `fdroid/worker.js` and add:
+
+   | Binding        | Type                | Value                                     |
+   | -------------- | ------------------- | ----------------------------------------- |
+   | `REPO`         | R2 bucket           | `ghost-messenger-fdroid-public`           |
+   | `PUBLIC_READS` | plain text variable | `true`                                    |
+   | `ADMIN_TOKEN`  | secret              | a fresh long random value, for publishing |
+
+   Do not add `BASIC_USER` or `BASIC_PASS`: the public Worker serves reads
+   without credentials, while `ADMIN_TOKEN` remains the only way to write. Its
+   repository address is `https://<public-worker>.<account>.workers.dev/repo`.
+
+4. Create the signing keys. Both aliases live in one keystore, because that is
    what the Android build reads; `ghost-messenger` signs the APK and `fdroid`
-   signs the index:
+   signs the index. The same keys sign both repositories, so moving from beta to
+   public is an update rather than a reinstall:
 
    ```sh
    mkdir -p ~/.config/ghost-messenger
@@ -329,7 +381,8 @@ Then republish, so the new digests reach the index.
    **Back up the keystore and its password.** Without them the published app can
    never be updated, only reinstalled.
 
-4. Write `~/.config/ghost-messenger/publish.env` and `chmod 600` it:
+5. Write the publish files and `chmod 600` them. `publish.env` is for the private
+   beta repository:
 
    ```properties
    REPO_URL=https://<worker>.<account>.workers.dev/repo
@@ -338,11 +391,22 @@ Then republish, so the new digests reach the index.
    ADMIN_TOKEN=<the admin token>
    ```
 
+   and `publish-public.env` is for the public one:
+
+   ```properties
+   REPO_URL=https://<public-worker>.<account>.workers.dev/repo
+   ADMIN_TOKEN=<the public admin token>
+   ```
+
+   Omitting `BASIC_USER` and `BASIC_PASS` is what tells `fdroidrepo` that the
+   repository is public: reads are anonymous, `-check` expects open reads and
+   `-qr` draws codes without credentials.
+
    The values are read literally: nothing is expanded, `$` and `\` included, and
    only quotes that wrap the whole value are dropped. So write a secret exactly
    as the dashboard holds it — no surrounding quotes, no escaping, no trailing
    space — or the Worker answers `403` on every upload. The reliable way to
-   write such a file is a quoted heredoc, which expands nothing:
+   write such files is a quoted heredoc, which expands nothing:
 
    ```sh
    cat > ~/.config/ghost-messenger/publish.env <<'EOF'
@@ -351,26 +415,52 @@ Then republish, so the new digests reach the index.
    BASIC_PASS=<the reader password>
    ADMIN_TOKEN=<the admin token>
    EOF
-   chmod 600 ~/.config/ghost-messenger/publish.env
+   cat > ~/.config/ghost-messenger/publish-public.env <<'EOF'
+   REPO_URL=https://<public-worker>.<account>.workers.dev/repo
+   ADMIN_TOKEN=<the public admin token>
+   EOF
+   chmod 600 ~/.config/ghost-messenger/publish.env \
+       ~/.config/ghost-messenger/publish-public.env
    ```
 
 ### Publishing a release
 
 A release is a version bump, its release notes and a publish. Nothing is tagged
 here: `versionCode` is what the client compares, and the only tag in play is the
-core's `vX.Y.Z` that `ghost.version` pins. The task names carry a space, so quote
-them, or run `xc` with no arguments and pick from the list:
+core's `vX.Y.Z` that `ghost.version` pins. Both repositories share one
+`versionCode` counter: every published build takes the next number. A
+pre-release goes only to the private beta repository; a stable release goes to
+both. The stable build follows the pre-releases, so its number is higher and
+beta users receive it as an ordinary update. The task names carry a space, so
+quote them, or run `xc` with no arguments and pick from the list.
+
+Pre-release, private beta repository only:
 
 ```sh
-xc "fdroid install"          # once per machine: go install fdroidrepo@v0.1.0
-xc "fdroid version" 1.1      # versionCode + 1, versionName 1.1, and a reminder
-$EDITOR fastlane/metadata/android/en-US/changelogs/2.txt   # what the client shows
-xc "build"                   # the pinned core AAR, then the signed APK
+xc "fdroid install"                 # once per machine: go install fdroidrepo@v0.2.0
+xc "fdroid version" 1.42.0-beta.1   # versionCode + 1, versionName 1.42.0-beta.1
+$EDITOR fastlane/metadata/android/en-US/changelogs/2.txt   # the new versionCode
+xc "build"                          # the pinned core AAR, then the signed APK
 git add ghost.version android/app/build.gradle \
     fastlane/metadata/android/en-US/changelogs/2.txt
-git commit -m "chore: release 1.1" && git push
-xc "fdroid publish"          # the signed APK + index + upload
-xc "fdroid check"            # the password, the admin token and every published file
+git commit -m "chore: release 1.42.0-beta.1" && git push
+xc "fdroid publish"                 # the signed APK + index + upload to beta
+xc "fdroid check"                   # the password, the admin token and every published file
+```
+
+Stable release, both repositories:
+
+```sh
+xc "fdroid version" 1.42.0          # versionCode + 1, versionName 1.42.0
+$EDITOR fastlane/metadata/android/en-US/changelogs/3.txt   # the new versionCode
+xc "build"
+git add ghost.version android/app/build.gradle \
+    fastlane/metadata/android/en-US/changelogs/3.txt
+git commit -m "chore: release 1.42.0" && git push
+xc "fdroid publish"                 # the private beta repository
+xc "fdroid publish public"          # the public repository
+xc "fdroid check"                   # beta: the password lock and every published file
+xc "fdroid check public"            # public: anonymous reads and every published file
 ```
 
 The commit is part of the release, not bookkeeping: a `versionCode` left
@@ -379,37 +469,41 @@ offers nothing. The changelog file is named after the new `versionCode`, which i
 what the client reads as the release notes; write it before the publish, or the
 listing keeps showing the previous notes.
 
-`fdroid publish` requires `build`, which requires `core`: the pinned library
-`ghost-vX.Y.Z.aar` is fetched and checked, and only then is the APK assembled — an
-APK built from a stale artifact would ship an old client.
+`fdroid publish` and `fdroid publish public` require `build`, which requires
+`core`: the pinned library `ghost-vX.Y.Z.aar` is fetched and checked, and only
+then is the APK assembled — an APK built from a stale artifact would ship an old
+client.
 
-`fdroid check` is the phone-free verification: it reads the repository exactly
-like a client (401 without a password, `entry.json`, the index digest, every file
-the index names) and writes and deletes a probe object, so a wrong admin token, a
-missing R2 binding or a half-uploaded release is reported by name. It prints one
-line per file and exits non-zero on the first surprise.
+`fdroid check` is the phone-free verification: it reads the private beta
+repository like a client (401 without a password), `fdroid check public` expects
+anonymous reads on the public one, and both walk `entry.json`, the index digest
+and every file the index names, then write and delete a probe object. A wrong
+admin token, a missing R2 binding or a half-uploaded release is reported by name.
+It prints one line per file and exits non-zero on the first surprise.
 
 Useful flags of the publisher:
 
 ```sh
 fdroidrepo -no-publish                             # build the repository locally only
-fdroidrepo -no-publish -serve :8080                # and serve it with the same Basic auth
+fdroidrepo -no-publish -serve :8080                # and serve it with the same read auth
 fdroidrepo -apk <path>                             # index an APK you built already
-fdroidrepo -check                                  # what the fdroid check task runs
+fdroidrepo -check                                  # what the fdroid check tasks run
 ```
 
 The command reads `versionCode` and `versionName` from the APK itself, so they
 cannot drift away from `android/app/build.gradle`; everything else comes from
-`fdroid/repo.json` and the `fastlane` listing. It writes `index-v1.json`,
+`fdroid/repo.json` for the private beta repository, `fdroid/repo-public.json` for
+the public one, and the `fastlane` listing. It writes `index-v1.json`,
 `index-v1.jar`, `index-v2.json`, `entry.json` and `entry.jar`, signs both jars
 with `jarsigner` (the JDK the Android build already needs) and uploads the APK
 first and `entry.jar` last, so a client never sees an index that points at a file
-that is not there yet. Afterwards it reads every uploaded file back with the
-Basic credentials, so a truncated upload is noticed before the index goes out.
+that is not there yet. Afterwards it reads every uploaded file back the way the
+phone will — with the Basic credentials for the private repository, anonymously
+for the public one — so a truncated upload is noticed before the index goes out.
 
 ### Adding the repository to the phone
 
-The quickest way is the QR task, which draws both codes in the terminal:
+For the private beta repository, the QR task draws both codes in the terminal:
 
 ```sh
 xc "fdroid qr"
@@ -419,13 +513,22 @@ The first one carries the address, the reader name, the password and the
 fingerprint of the index certificate, so one scan sets the repository up and the
 client asks nothing: the `fdroidrepos://` scheme is the client's own, and it
 moves the credentials into its username and password fields. The second one
-carries the address alone, for letting the client ask for the credentials. Scan
-either of them from the phone: **Settings → Repositories → Add repository → the
-camera button**.
+carries the address alone, for letting the client ask for the credentials.
 
-Nothing is written to disk, but the password does end up in the scrollback of the
-terminal, so clear it if someone else uses that screen. Drawing needs `qrencode`
-and a terminal that renders ANSI colours, which any modern one does.
+For the public repository, the same task uses the public publish file:
+
+```sh
+xc "fdroid qr public"
+```
+
+Its first code carries the address and the fingerprint without credentials, and
+the second carries the address alone. Both are safe to share. Scan the code from
+the phone: **Settings → Repositories → Add repository → the camera button**.
+
+Nothing is written to disk, but the private password does end up in the
+scrollback of the terminal, so clear it if someone else uses that screen. Drawing
+needs `qrencode` and a terminal that renders ANSI colours, which any modern one
+does.
 
 By hand instead, one line with the credentials included — the client strips them
 out and stores them, and the `/repo` suffix is part of the address:
@@ -434,8 +537,15 @@ out and stores them, and the `/repo` suffix is part of the address:
 https://ghost:<password>@<worker>.<account>.workers.dev/repo
 ```
 
-Paste it into **Settings → Repositories → Add repository** and check the
-fingerprint it shows against the `fdroid` alias of the keystore:
+The public repository needs no credentials:
+
+```
+https://<public-worker>.<account>.workers.dev/repo
+```
+
+Paste either into **Settings → Repositories → Add repository** and check the
+fingerprint it shows against the `fdroid` alias of the keystore — it is the same
+for both repositories:
 
 ```sh
 keytool -list -v -keystore ~/.config/ghost-messenger/release.keystore -alias fdroid
@@ -443,17 +553,19 @@ keytool -list -v -keystore ~/.config/ghost-messenger/release.keystore -alias fdr
 
 ### Checking a publish without a phone
 
-`xc "fdroid check"` is the first answer: it walks the deployed repository the way
-a client does — the password lock, `entry.json`, the digest of the index it names,
-the size of every file the index lists — and writes and deletes a probe object to
-prove the admin token and the R2 binding still work.
+`xc "fdroid check"` and `xc "fdroid check public"` are the first answer: they walk
+the deployed repository the way a client does — the password lock for beta or
+anonymous reads for public, `entry.json`, the digest of the index it names, the
+size of every file the index lists — and write and delete a probe object to prove
+the admin token and the R2 binding still work.
 
 A desktop F-Droid client is the second opinion, because it parses `index-v1.jar`
-with its own code. Against the deployed Worker, or against `-serve :8080` with
+with its own code. Against the deployed Workers, or against `-serve :8080` with
 `adb reverse tcp:8080 tcp:8080`:
 
 ```sh
-go run mvdan.cc/fdroidcl@latest repo add ghost 'https://ghost:<password>@<worker>.<account>.workers.dev/repo'
+go run mvdan.cc/fdroidcl@latest repo add beta 'https://ghost:<password>@<worker>.<account>.workers.dev/repo'
+go run mvdan.cc/fdroidcl@latest repo add public 'https://<public-worker>.<account>.workers.dev/repo'
 go run mvdan.cc/fdroidcl@latest update
 go run mvdan.cc/fdroidcl@latest show com.ghost.messenger
 ```
@@ -462,10 +574,15 @@ go run mvdan.cc/fdroidcl@latest show com.ghost.messenger
 there says the repository layout and the JSON are right; the signatures are what
 the phone checks, and `jarsigner -verify` on the two jars covers that locally.
 
-### Two caveats
+### Caveats
 
 - Moving between this repository and the official F-Droid one means
   uninstalling the app first: the official build is signed with F-Droid's key,
   and Android refuses to update an app whose signature changed.
-- `-serve` exists for pre-flight checks over `adb reverse`; it is the same
-  Basic auth as the Worker, but plain HTTP, so it is not for anything else.
+- The private beta and public repositories share the app signing key, so moving
+  from beta to public is an ordinary update once the public `versionCode` is
+  higher. Keep only one of the two repositories enabled on a device: with both,
+  the client sees the same app from two sources.
+- `-serve` exists for pre-flight checks over `adb reverse`; it mirrors the read
+  auth of the chosen publish file (Basic for beta, none for public), but plain
+  HTTP, so it is not for anything else.
