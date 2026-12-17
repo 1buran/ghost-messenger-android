@@ -1,0 +1,4 @@
+The chat section formerly called IRC Mode is now All Chats everywhere: it is
+the local unified feed of the account's direct conversations, not a separate
+chat room or broadcast.
+Built on core v0.39.0.

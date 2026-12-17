@@ -56,6 +56,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.39.0: the global chat view is now called All Chats
+  everywhere, the local unified feed of the account's direct conversations
+  rather than an IRC-like channel.
 - The `fdroid` publisher is pinned to `fdroidrepo` v0.2.0, which adds public
   repositories; the private repository is renamed to Ghost Messenger Beta and
   its credentials stay in `publish.env`, while the public repository uses
