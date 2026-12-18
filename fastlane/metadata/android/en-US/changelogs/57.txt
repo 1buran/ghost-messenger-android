@@ -1,0 +1,4 @@
+Connections are more reliable: pending contacts and MEET requests recover
+through already known peer addresses, and nodes now request UPnP/NAT-PMP port
+mappings and advertise IPv6 listen addresses for direct connections.
+Built on core v0.39.1.

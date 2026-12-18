@@ -58,6 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.39.1: pending contacts and MEET requests recover through
+  known peer addresses instead of failing with `routing: not found`, nodes
+  request UPnP/NAT-PMP port mappings, and explicit IPv6 listen addresses are
+  advertised for direct connections.
 - The app pins core v0.39.0: the global chat view is now called All Chats
   everywhere, the local unified feed of the account's direct conversations
   rather than an IRC-like channel.
