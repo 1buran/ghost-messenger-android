@@ -58,6 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.41.0: Settings shows a copy button next to each paired
+  device peer ID with a fading confirmation, Network Settings checkboxes are
+  restyled, and the port range hint clarifies that it is independent of
+  NATPortMap.
 - The app pins core v0.40.0: Settings → Network now configures IPv6,
   NATPortMap, the listen port range and optional static relay multiaddrs, with
   automatic hole punching and relay reservation state in the log.

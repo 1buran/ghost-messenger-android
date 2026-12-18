@@ -1,0 +1,7 @@
+Settings → Network now lets you configure IPv6, NATPortMap, the listen port
+range and optional static relay multiaddrs; automatic hole punching runs
+through the relay, and the log reports whether its reservation is active.
+Settings also shows a copy button next to each paired device peer ID, with a
+fading confirmation, and the Network Settings checkboxes and port range hint
+are updated.
+Built on core v0.41.0.
