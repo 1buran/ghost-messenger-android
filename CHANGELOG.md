@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.40.0: Settings → Network now configures IPv6,
+  NATPortMap, the listen port range and optional static relay multiaddrs, with
+  automatic hole punching and relay reservation state in the log.
 - The app pins core v0.39.1: pending contacts and MEET requests recover through
   known peer addresses instead of failing with `routing: not found`, nodes
   request UPnP/NAT-PMP port mappings, and explicit IPv6 listen addresses are

@@ -1,0 +1,4 @@
+Settings → Network now lets you configure IPv6, NATPortMap, the listen port
+range and optional static relay multiaddrs; automatic hole punching runs
+through the relay, and the log reports whether its reservation is active.
+Built on core v0.40.0.
