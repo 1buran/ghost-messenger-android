@@ -1,0 +1,7 @@
+Send code blocks with syntax highlighting in text messages: start a block
+with a line like [go] or [php], paste the code and close it with [/] on its
+own line. The app supports the same languages as sugar-high, and the
+README documents the syntax and limitations.
+Clicking a log line on the System Logs screen copies it to the clipboard,
+and pending MEET requests retry in the background with backoff.
+Built on core v0.43.0.

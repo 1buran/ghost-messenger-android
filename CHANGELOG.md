@@ -58,6 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.43.0: text messages support syntax-highlighted code
+  blocks opened with a `[lang]` line and closed with `[/]`, clicking log lines
+  copies them to the clipboard, and pending MEET requests retry in the
+  background with backoff.
 - The app pins core v0.42.1: message history sync filters connections from
   unknown peers and stops flooding the log, and a contact with a configured
   relay remains reachable directly on the same LAN instead of dialling only the
