@@ -58,6 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.42.0: the log screen keeps the scroll position while
+  reading earlier entries and counts new logs on a button at the bottom, is
+  titled System Logs, and Settings → Network is called Network Options; the
+  default quick reaction row uses 🚀, and DHT announcements drop localhost
+  addresses with backoff on failed reconnects.
 - The app pins core v0.41.0: Settings shows a copy button next to each paired
   device peer ID with a fading confirmation, Network Settings checkboxes are
   restyled, and the port range hint clarifies that it is independent of

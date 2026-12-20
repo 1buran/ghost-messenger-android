@@ -1,0 +1,7 @@
+The log screen now keeps your scroll position while you read earlier
+entries and shows a counter button for new logs, which jumps to the newest
+one. The screen is called System Logs, and Settings → Network is now
+Network Options. The default quick reaction row uses 🚀, and DHT
+announcements no longer include localhost addresses with backoff on failed
+reconnects.
+Built on core v0.42.0.
