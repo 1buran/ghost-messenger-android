@@ -1,0 +1,5 @@
+Message history sync no longer floods the log with warnings from random
+network connections. A contact with a relay configured remains reachable
+directly on the same Wi-Fi network instead of connecting only through the
+relay.
+Built on core v0.42.1.

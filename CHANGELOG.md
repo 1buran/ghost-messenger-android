@@ -58,6 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.42.1: message history sync filters connections from
+  unknown peers and stops flooding the log, and a contact with a configured
+  relay remains reachable directly on the same LAN instead of dialling only the
+  relay.
 - The app pins core v0.42.0: the log screen keeps the scroll position while
   reading earlier entries and counts new logs on a button at the bottom, is
   titled System Logs, and Settings → Network is called Network Options; the
