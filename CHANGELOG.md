@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.43.2: quick forward from All Chats keeps the attached
+  message when the Quick Reply recipient changes and sends both the forward and
+  its comment to the selected contact.
 - The app pins core v0.43.1 with updated Go and web dependency stacks,
   including libp2p v0.55.0 and Vite v8.4.5.
 - The app pins core v0.43.0: text messages support syntax-highlighted code

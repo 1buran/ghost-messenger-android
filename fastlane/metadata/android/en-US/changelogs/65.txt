@@ -1,0 +1,4 @@
+Quick forward from All Chats now keeps the attached message when you
+change the recipient and sends the forward with its comment to the
+selected contact.
+Built on core v0.43.2.
