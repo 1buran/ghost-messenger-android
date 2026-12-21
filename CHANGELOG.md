@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.43.1 with updated Go and web dependency stacks,
+  including libp2p v0.55.0 and Vite v8.4.5.
 - The app pins core v0.43.0: text messages support syntax-highlighted code
   blocks opened with a `[lang]` line and closed with `[/]`, clicking log lines
   copies them to the clipboard, and pending MEET requests retry in the
