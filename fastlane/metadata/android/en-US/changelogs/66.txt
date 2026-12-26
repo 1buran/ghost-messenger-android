@@ -1,5 +1,3 @@
-Paired devices now sync contact device certificates, so messages from
-contacts known on another device sync without waiting for a direct reply.
-Large inline images in chat history no longer block later messages from
-syncing between devices.
-Built on core v0.44.0.
+Release Changes:
+- added contact device certificate sync between paired devices
+- fixed message history sync stalling on large inline images

@@ -130,7 +130,9 @@ order:
    `android/app/build.gradle`.
 2. Write `fastlane/metadata/android/en-US/changelogs/<new versionCode>.txt`: the
    release notes the F-Droid client shows. The file is named after the code, not
-   the name.
+   the name. Keep it to a short `Release Changes:` bullet list, one lowercase
+   `added`/`changed`/`fixed` line per user-visible change, with no prose or
+   core version line.
 3. `xc "build"` — the signed APK, assembled from the pinned core.
 4. Commit `ghost.version`, `android/app/build.gradle` and the changelog file as
    `chore: release X.Y.Z`, and push. Without that commit the next release starts

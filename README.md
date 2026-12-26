@@ -470,6 +470,14 @@ offers nothing. The changelog file is named after the new `versionCode`, which i
 what the client reads as the release notes; write it before the publish, or the
 listing keeps showing the previous notes.
 
+Keep the notes to a concise `Release Changes:` list: one lowercase
+`added`/`changed`/`fixed` line per user-visible change, without prose or a core
+version footer:
+
+    Release Changes:
+    - added contact device certificate sync between paired devices
+    - fixed message history sync stalling on large inline images
+
 `fdroid publish` and `fdroid publish public` require `build`, which requires
 `core`: the pinned library `ghost-vX.Y.Z.aar` is fetched and checked, and only
 then is the APK assembled — an APK built from a stale artifact would ship an old
