@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.45.2: Settings device rows place the revoke button on
+  the device ID line in the top-right corner and keep the copy button attached
+  to the wrapped ID.
 - The app pins core v0.45.1: the web client keeps its previous icon spacing
   and alignment inside buttons, message controls and Settings device rows while
   icons render as CSS masks.

@@ -1,0 +1,3 @@
+Release Changes:
+- fixed settings device rows: revoke now sits on the device ID line at the top right
+- fixed settings device IDs: copy now follows the end of the wrapped ID
