@@ -1,0 +1,2 @@
+Release Changes:
+- fixed sync log messages showing incoming responses as outgoing requests
