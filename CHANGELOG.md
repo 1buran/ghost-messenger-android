@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.45.1: the web client keeps its previous icon spacing
+  and alignment inside buttons, message controls and Settings device rows while
+  icons render as CSS masks.
 - The app pins core v0.45.0: chat icons render as generated CSS masks without
   runtime DOM scanning while keeping their sizes, colors and thin strokes, bot
   HTML icons use the client's `gi-*` classes instead of `data-lucide`

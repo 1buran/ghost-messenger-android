@@ -1,0 +1,4 @@
+Release Changes:
+- changed chat icons to CSS masks while keeping their sizes, colors, thin strokes and layout spacing
+- changed bot HTML icons to the client's gi CSS icon classes
+- fixed sync log wording to pair incoming requests and outgoing responses
