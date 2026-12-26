@@ -58,6 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.44.0: paired devices sync contact device certificates
+  and message history sync limits each response page by the sync frame size,
+  so large inline images no longer block later messages; sync logs share one
+  format.
 - The app pins core v0.43.2: quick forward from All Chats keeps the attached
   message when the Quick Reply recipient changes and sends both the forward and
   its comment to the selected contact.
