@@ -58,6 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.45.0: chat icons render as generated CSS masks without
+  runtime DOM scanning while keeping their sizes, colors and thin strokes, bot
+  HTML icons use the client's `gi-*` classes instead of `data-lucide`
+  placeholders, and sync log lines pair incoming request and outgoing response
+  wording.
 - The app pins core v0.44.1: sync log messages show the actual frame direction
   for received responses and served pages or certificates.
 - The app pins core v0.44.0: paired devices sync contact device certificates
