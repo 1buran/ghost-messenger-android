@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.46.0: deleting any message of a direct chat now removes
+  it on both sides, and a message whose DELETE arrives before it is kept as a
+  deleted placeholder without its content.
 - The app pins core v0.45.3: inline chat images are sized in CSS, keeping
   their natural width up to 75% of the chat column and shrinking proportionally
   above that without script measuring or refitting.

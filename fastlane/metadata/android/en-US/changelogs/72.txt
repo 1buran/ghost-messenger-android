@@ -1,0 +1,3 @@
+Release Changes:
+- fixed direct chat deletion: any participant can delete a message and it disappears on both sides
+- fixed history sync to keep a deleted placeholder when a delete arrives before the message
