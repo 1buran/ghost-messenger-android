@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.48.0: bot messages can carry an interactive line chart
+  with a legend, grid and tooltip on hover and tap.
 - The app pins core v0.47.0: bot commands can be admin-only, and the bot menu
   groups them at the end under an `ADMIN COMMANDS` heading in red with a
   `shield-cog-corner` icon while hiding them from regular users.

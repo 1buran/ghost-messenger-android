@@ -1,0 +1,2 @@
+Release Changes:
+- added interactive charts in bot messages
