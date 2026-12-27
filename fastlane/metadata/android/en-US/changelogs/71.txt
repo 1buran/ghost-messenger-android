@@ -1,0 +1,2 @@
+Release Changes:
+- changed inline chat images to CSS sizing capped at 75% of the chat width

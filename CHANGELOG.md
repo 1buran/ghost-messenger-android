@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.45.3: inline chat images are sized in CSS, keeping
+  their natural width up to 75% of the chat column and shrinking proportionally
+  above that without script measuring or refitting.
 - The app pins core v0.45.2: Settings device rows place the revoke button on
   the device ID line in the top-right corner and keep the copy button attached
   to the wrapped ID.
