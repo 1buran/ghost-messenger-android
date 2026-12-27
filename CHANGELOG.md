@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.47.0: bot commands can be admin-only, and the bot menu
+  groups them at the end under an `ADMIN COMMANDS` heading in red with a
+  `shield-cog-corner` icon while hiding them from regular users.
 - The app pins core v0.46.0: deleting any message of a direct chat now removes
   it on both sides, and a message whose DELETE arrives before it is kept as a
   deleted placeholder without its content.

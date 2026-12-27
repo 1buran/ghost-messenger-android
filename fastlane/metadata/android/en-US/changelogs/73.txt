@@ -1,0 +1,3 @@
+Release Changes:
+- added admin-only bot commands that regular users do not see in the bot menu
+- added an admin commands group with a shield icon at the end of the bot menu
