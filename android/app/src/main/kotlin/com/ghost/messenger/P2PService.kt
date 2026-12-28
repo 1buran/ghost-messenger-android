@@ -15,7 +15,7 @@ import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import ghost.Ghost
-import ghost.AndroidMessageListener
+import ghost.AppMessageListener
 
 /**
  * Keeps the messenger node alive while the UI is not visible.
@@ -36,8 +36,8 @@ import ghost.AndroidMessageListener
  * cold.
  *
  * The service is also what turns an incoming message into a notification: the
- * node announces every accepted message through [AndroidMessageListener], and
- * the announcement has to reach the shade whether or not the WebView is alive.
+ * node announces every accepted message through [AppMessageListener], and the
+ * announcement has to reach the shade whether or not the WebView is alive.
  */
 class P2PService : Service() {
 
@@ -54,7 +54,7 @@ class P2PService : Service() {
      * goroutines that handle messages, so it only hands the message to the main
      * thread and returns: a notification must never block the node.
      */
-    private inner class NodeListener : AndroidMessageListener {
+    private inner class NodeListener : AppMessageListener {
         override fun onIncomingMessage(alias: String, text: String, peer: String) {
             // Qualified on purpose: an unqualified call here would resolve to
             // this very method and the message would never reach the service.
