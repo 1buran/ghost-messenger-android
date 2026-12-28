@@ -1,0 +1,2 @@
+Release Changes:
+- changed log rows to use the full width and dimmed log timestamps

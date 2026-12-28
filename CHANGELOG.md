@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app pins core v0.49.1: log rows use the full width with left padding
+  only, and log timestamps are dimmed to 60% opacity without extra right
+  margin.
 - The app pins core v0.48.0: bot messages can carry an interactive line chart
   with a legend, grid and tooltip on hover and tap.
 - The app pins core v0.47.0: bot commands can be admin-only, and the bot menu
